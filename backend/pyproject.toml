@@ -17,9 +17,11 @@ dependencies = [
 
 [project.optional-dependencies]
 vision = [
+    "accelerate>=0.30",
     "open-clip-torch>=2.24",
     "pillow>=10.0",
     "torch>=2.2",
+    "transformers>=4.45",
 ]
 dev = [
     "pytest>=8.0",
@@ -45,5 +47,8 @@ target-version = "py310"
 select = ["E", "F", "I", "B", "UP", "SIM"]
 
 [tool.coverage.run]
-# Needs the optional vision extra (PyTorch + CLIP), which CI does not install.
-omit = ["*/shelfsense/recognition/clip_embedder.py"]
+# Need the optional vision extra (PyTorch, CLIP, OWLv2), which CI does not install.
+omit = [
+    "*/shelfsense/recognition/clip_embedder.py",
+    "*/shelfsense/recognition/owl_detector.py",
+]
