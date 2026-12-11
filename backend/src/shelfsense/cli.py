@@ -50,6 +50,33 @@ def _import_off(args: argparse.Namespace) -> int:
     return 0
 
 
+def _make_embedder(name: str):
+    from .recognition.embeddings import ClassicalEmbedder, FusionEmbedder
+
+    if name == "baseline":
+        return ClassicalEmbedder()
+    from .recognition.clip_embedder import ClipEmbedder  # needs the vision extra
+
+    if name == "clip":
+        return ClipEmbedder()
+    return FusionEmbedder(ClassicalEmbedder(), ClipEmbedder(), weight=0.5)
+
+
+def _evaluate(args: argparse.Namespace) -> int:
+    from .recognition.evaluate import evaluate, load_dataset
+    from .recognition.keypoints import KeypointVerifier
+
+    dataset = load_dataset(args.dataset, args.refs, args.augmented)
+    if not dataset.queries:
+        print("no images found")
+        return 1
+    verifier = None if args.no_keypoints else KeypointVerifier(args.keypoints)
+    for name in args.embedder:
+        print(f"## {name}")
+        print(evaluate(dataset, _make_embedder(name), verifier).table())
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="shelfsense", description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -69,6 +96,17 @@ def build_parser() -> argparse.ArgumentParser:
     off.add_argument("--out", required=True)
     off.add_argument("--country", default="en:india")
     off.set_defaults(handler=_import_off)
+
+    ev = commands.add_parser("evaluate", help="measure recognition accuracy on an image folder")
+    ev.add_argument("dataset", help="folder with one sub-folder of images per product")
+    ev.add_argument(
+        "--embedder", nargs="+", choices=["baseline", "clip", "fusion"], default=["baseline"]
+    )
+    ev.add_argument("--refs", type=int, default=1, help="reference images per product")
+    ev.add_argument("--augmented", type=int, default=3, help="views when no spare image exists")
+    ev.add_argument("--keypoints", choices=["orb", "sift"], default="orb")
+    ev.add_argument("--no-keypoints", action="store_true")
+    ev.set_defaults(handler=_evaluate)
     return parser
 
 

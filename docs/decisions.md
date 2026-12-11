@@ -2,6 +2,31 @@
 
 Each entry: the choice, the alternatives, and why. Newest first.
 
+## D-012: CLIP with SIFT re-ranking is the default recognition path
+
+- **Choice:** CLIP ViT-B/32 embeddings for retrieval, then SIFT keypoint re-ranking of the top candidates.
+- **Alternatives:** classical baseline (best on synthetic data), fusion, ORB re-ranking.
+- **Why:** on 32 real Indian products (Open Food Facts photos, 36 queries), CLIP + SIFT reached 80.6% top-1 against 52.8% for the baseline with ORB. The synthetic benchmark had ranked them the other way round, which is the reason D-011 waited for real photos. Fusion did not help on real photos. The set is small, so this is revisited when the test set grows.
+
+## D-011: Keep baseline, CLIP and fusion; choose the embedder on real photos
+
+- **Choice:** ship all three behind the `Embedder` interface and decide with `shelfsense evaluate` on real product images.
+- **Alternatives:** adopt CLIP because it is the stronger model in general.
+- **Why:** on the synthetic benchmark CLIP scored 21.3% top-1 against 61.3% for the baseline, and found the right brand only 29% of the time. Flat generated cards lack the photographic detail CLIP was trained on, so the synthetic set says more about the data than the model. Fusion was best (66.7%; 86.0% with keypoints). The choice waits for real data instead of a guess.
+- **Also fixed:** OpenAI CLIP weights need the QuickGELU activation (`ViT-B-32-quickgelu`); the plain config loads silently with mismatched activations.
+
+## D-010: A classical embedding baseline first, behind an interface
+
+- **Choice:** an `Embedder` interface with a colour-histogram + edge-layout baseline; CLIP plugs in later as an optional extra.
+- **Alternatives:** start with CLIP directly.
+- **Why:** CI stays fast with no multi-gigabyte model download, and the learned model gets a baseline to be measured against instead of an unmeasured claim.
+
+## D-009: Variants are decided by comparing candidates, not by a fixed keypoint threshold
+
+- **Choice:** `best_match` accepts a variant only if its inlier count beats the runner-up by at least 1.3x.
+- **Alternatives:** accept any candidate above a fixed inlier count.
+- **Why:** measured on generated packets, the wrong size of the same brand still collected 46 inliers against 68 for the right one, because brand text and logo are shared. A fixed threshold would accept both; the ratio separates them.
+
 ## D-008: Product images come from the internet, kept out of the repository
 
 - **Choice:** collect product images from public web sources (Open Food Facts first), record each image's source URL, store them outside git.

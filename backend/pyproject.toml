@@ -8,12 +8,19 @@ version = "0.1.0"
 description = "Shelf-photo stock assistant for small shops: product catalogue, recognition and reorder engine."
 requires-python = ">=3.10"
 dependencies = [
+    "numpy>=1.26",
+    "opencv-python-headless>=4.9",
     "pandas>=2.0",
     "pydantic>=2.5",
     "rapidfuzz>=3.5",
 ]
 
 [project.optional-dependencies]
+vision = [
+    "open-clip-torch>=2.24",
+    "pillow>=10.0",
+    "torch>=2.2",
+]
 dev = [
     "pytest>=8.0",
     "pytest-cov>=5.0",
@@ -36,3 +43,7 @@ target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.coverage.run]
+# Needs the optional vision extra (PyTorch + CLIP), which CI does not install.
+omit = ["*/shelfsense/recognition/clip_embedder.py"]
