@@ -2,6 +2,18 @@
 
 Each entry: the choice, the alternatives, and why. Newest first.
 
+## D-010: A classical embedding baseline first, behind an interface
+
+- **Choice:** an `Embedder` interface with a colour-histogram + edge-layout baseline; CLIP plugs in later as an optional extra.
+- **Alternatives:** start with CLIP directly.
+- **Why:** CI stays fast with no multi-gigabyte model download, and the learned model gets a baseline to be measured against instead of an unmeasured claim.
+
+## D-009: Variants are decided by comparing candidates, not by a fixed keypoint threshold
+
+- **Choice:** `best_match` accepts a variant only if its inlier count beats the runner-up by at least 1.3x.
+- **Alternatives:** accept any candidate above a fixed inlier count.
+- **Why:** measured on generated packets, the wrong size of the same brand still collected 46 inliers against 68 for the right one, because brand text and logo are shared. A fixed threshold would accept both; the ratio separates them.
+
 ## D-008: Product images come from the internet, kept out of the repository
 
 - **Choice:** collect product images from public web sources (Open Food Facts first), record each image's source URL, store them outside git.

@@ -32,7 +32,21 @@ Stock is anchored by real counts (shelf photos plus confirmation). Between count
 
 Reorder alerts fire when days of stock left is at most the distributor's delivery time plus a safety margin.
 
-## Built so far (phase 1)
+## Built so far
+
+### Recognition core (phase 2)
+
+`backend/src/shelfsense/recognition/`
+
+| Module | Responsibility |
+| --- | --- |
+| `embeddings.py` | `Embedder` interface; classical baseline (HSV histogram + edge layout) |
+| `index.py` | Reference index: cosine nearest-neighbour search, one hit per product, reference status (pending, trusted, quarantined), outlier detection, save/load |
+| `keypoints.py` | ORB/SIFT keypoints, Lowe ratio test, RANSAC homography; `best_match` picks a variant only with a clear margin over the runner-up |
+| `decision.py` | Combines picture, keypoints, label text and barcode into green / yellow / red |
+| `teaching.py` | Barcode teaching (trusted), choice teaching (pending), promotion, clean-up |
+
+### Catalogue (phase 1)
 
 `backend/src/shelfsense/catalogue/`
 
