@@ -2,7 +2,7 @@
 
 ## Catalogue
 
-`sample_catalogue.csv` is a small illustrative catalogue used by tests and the quick start. Its barcodes are **synthetic**: they use the GS1 in-store prefix range (200-299), which is reserved for internal use and never assigned to real products.
+`sample_catalogue.csv` is a small illustrative catalogue used by tests and the quick start. Its barcodes are **synthetic**: they use the GS1 in-store prefix range (200-299), which is reserved for internal use and never assigned to real products. Prices and pack counts in it are illustrative, not real MRPs.
 
 Columns:
 
