@@ -68,6 +68,15 @@ class CatalogueIndex:
         self.products = list(products)
         self._names = [p.search_text for p in self.products]
         self._brands = [normalize_text(p.brand) for p in self.products]
+        self._by_barcode = {p.barcode: p for p in self.products if p.barcode}
+        self._by_key = {p.key: p for p in self.products}
+
+    def by_barcode(self, code: str) -> Product | None:
+        """Exact lookup; the code must already be valid and normalised."""
+        return self._by_barcode.get(code)
+
+    def by_key(self, key: str) -> Product | None:
+        return self._by_key.get(key)
 
     def search(self, text: str, top_k: int = 5, min_score: float = 55.0) -> list[Match]:
         repaired = repair_ocr(text)
