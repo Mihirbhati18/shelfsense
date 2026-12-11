@@ -2,6 +2,12 @@
 
 Each entry: the choice, the alternatives, and why. Newest first.
 
+## D-012: CLIP with SIFT re-ranking is the default recognition path
+
+- **Choice:** CLIP ViT-B/32 embeddings for retrieval, then SIFT keypoint re-ranking of the top candidates.
+- **Alternatives:** classical baseline (best on synthetic data), fusion, ORB re-ranking.
+- **Why:** on 32 real Indian products (Open Food Facts photos, 36 queries), CLIP + SIFT reached 80.6% top-1 against 52.8% for the baseline with ORB. The synthetic benchmark had ranked them the other way round, which is the reason D-011 waited for real photos. Fusion did not help on real photos. The set is small, so this is revisited when the test set grows.
+
 ## D-011: Keep baseline, CLIP and fusion; choose the embedder on real photos
 
 - **Choice:** ship all three behind the `Embedder` interface and decide with `shelfsense evaluate` on real product images.

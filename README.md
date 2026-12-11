@@ -62,15 +62,29 @@ shelfsense evaluate ../data/processed/synthetic_eval --embedder baseline clip fu
 
 ## Results
 
-**Synthetic benchmark only.** 30 generated packets in 15 look-alike pairs (same brand and colour, different size text and print), one reference each, 5 shelf-style augmented views per packet as queries (150 queries). Real-photo results will replace this table.
+### Real product photos
 
-| Embedding | Image top-1 | Image top-3 | + keypoint re-ranking (top-1) | Embedding time |
-| --- | --- | --- | --- | --- |
-| Classical baseline | 61.3% | 86.7% | 84.7% | 1.0 ms/image (CPU) |
-| CLIP ViT-B/32 | 21.3% | 44.7% | 46.0% | 6.7 ms/image (RTX 3050) |
-| Fusion (0.5 / 0.5) | 66.7% | 84.0% | 86.0% | |
+32 Indian packaged products from [Open Food Facts](https://world.openfoodfacts.org/) (photos taken by contributors on phones: in hand, on tables, close-ups), including size look-alikes (Sprite 250 ml / 600 ml / 2.25 L, Thums Up 250 ml / 740 ml / 1 L, Maaza 600 ml / 1.2 L, Kurkure Masala Munch 78 g / 41.5 g). One photo per product is the reference; a *different* photo of the same product is the query. Two products had only one usable front photo and were tested with 3 augmented views each, so 36 queries: 30 real, 6 augmented.
 
-What this shows: keypoint re-ranking adds about 23 points on look-alike variants. CLIP picks the right *brand* only 29% of the time on these flat synthetic cards, so this set cannot judge CLIP fairly; real packaging photos are needed before choosing the production embedder (decision D-011).
+| Embedding | Top-1 | Top-3 | + ORB re-rank | + SIFT re-rank | Embedding time |
+| --- | --- | --- | --- | --- | --- |
+| Classical baseline | 41.7% | 50.0% | 52.8% | | 1.6 ms/image (CPU) |
+| **CLIP ViT-B/32** | **69.4%** | **83.3%** | 77.8% | **80.6%** | 10.2 ms/image (RTX 3050) |
+| Fusion (0.5 / 0.5) | 69.4% | 80.6% | 72.2% | 69.4% | 13.6 ms/image |
+
+Best: **CLIP with SIFT re-ranking, 80.6% top-1** from a single reference photo per product and no training. The test set is small (36 queries), so differences of one or two queries (about 3 points each) are within noise. Images are not in the repository; `data/images/sources.csv` (local) lists each image's URL, barcode and licence (CC BY-SA).
+
+### Synthetic benchmark
+
+30 generated packets in 15 look-alike pairs, 5 augmented views each (150 queries).
+
+| Embedding | Top-1 | Top-3 | + ORB re-rank |
+| --- | --- | --- | --- |
+| Classical baseline | 61.3% | 86.7% | 84.7% |
+| CLIP ViT-B/32 | 21.3% | 44.7% | 46.0% |
+| Fusion (0.5 / 0.5) | 66.7% | 84.0% | 86.0% |
+
+The ranking flips on real photos: flat generated cards lack the photographic detail CLIP was trained on. Kept as a regression check, not as evidence for model choice (decisions D-011, D-012).
 
 ## Tests
 
