@@ -115,3 +115,12 @@ def test_fusion_blends_similarities(embedder):
     assert fused.embed([]).shape == (0, fused.dim)
     with pytest.raises(ValueError):
         FusionEmbedder(embedder, embedder, weight=1.5)
+
+
+def test_explicit_reference_ids(embedder):
+    idx = ReferenceIndex(embedder.dim)
+    vector = embedder.embed([product_image("surf")])[0]
+    assert idx.add("surf", vector, ref_id=42).ref_id == 42
+    assert idx.get(42).product_key == "surf"
+    with pytest.raises(ValueError):
+        idx.add("surf", vector, ref_id=42)
