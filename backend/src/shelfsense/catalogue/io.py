@@ -21,6 +21,7 @@ COLUMNS = [
     "units_per_pack",
     "category",
     "image_file",
+    "image_url",
     "source",
 ]
 

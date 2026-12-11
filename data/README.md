@@ -18,6 +18,7 @@ Columns:
 | units_per_pack | 1 | e.g. 48 for a carton |
 | category | noodles | optional |
 | image_file | maggi-atta-80g-front.jpg | file name inside the image folder; optional |
+| image_url | https://... | where the image came from (e.g. Open Food Facts); optional |
 | source | sample | where the record came from |
 
 ## Open Food Facts

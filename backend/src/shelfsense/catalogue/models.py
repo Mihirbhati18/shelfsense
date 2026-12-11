@@ -44,10 +44,18 @@ class Product(BaseModel):
     units_per_pack: int = Field(default=1, ge=1)
     category: str | None = None
     image_file: str | None = None
+    image_url: str | None = None
     source: str | None = None
 
     @field_validator(
-        "barcode", "variant", "size", "category", "image_file", "source", mode="before"
+        "barcode",
+        "variant",
+        "size",
+        "category",
+        "image_file",
+        "image_url",
+        "source",
+        mode="before",
     )
     @classmethod
     def _empty_to_none(cls, value: object) -> object:
