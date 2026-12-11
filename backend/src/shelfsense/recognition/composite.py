@@ -14,7 +14,7 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 
-from .detection import Box, iou
+from .detection import Box, iou, overlap_of
 
 
 @dataclass
@@ -93,6 +93,44 @@ def match_boxes(
     return matches
 
 
-def score_detection(truth: list[Box], predicted: list[Box], threshold: float = 0.5):
-    matches = match_boxes(truth, predicted, threshold)
+def match_inside(
+    truth: list[Box], predicted: list[Box], min_inside: float = 0.7, min_cover: float = 0.15
+) -> list[tuple[int, int]]:
+    """Packet-in-tile matching for composites.
+
+    A composite's true box is the whole photo tile, background included, while
+    a good detector boxes only the packet inside it. A prediction matches a tile
+    when its centre is in the tile, at least ``min_inside`` of it lies in the
+    tile, and it covers at least ``min_cover`` of the tile. One-to-one, largest
+    prediction first.
+    """
+    used, matches = set(), []
+    for ti, t in enumerate(truth):
+        order = sorted(range(len(predicted)), key=lambda i: predicted[i].area, reverse=True)
+        for pi in order:
+            p = predicted[pi]
+            cx, cy = (p.x1 + p.x2) / 2, (p.y1 + p.y2) / 2
+            if (
+                pi not in used
+                and t.x1 <= cx <= t.x2
+                and t.y1 <= cy <= t.y2
+                and overlap_of(p, t) >= min_inside
+                and p.area >= min_cover * t.area
+            ):
+                used.add(pi)
+                matches.append((ti, pi))
+                break
+    return matches
+
+
+def score_detection(
+    truth: list[Box], predicted: list[Box], threshold: float = 0.5, mode: str = "iou"
+):
+    """Score with strict IoU matching (``"iou"``) or packet-in-tile (``"inside"``)."""
+    if mode == "inside":
+        matches = match_inside(truth, predicted)
+    elif mode == "iou":
+        matches = match_boxes(truth, predicted, threshold)
+    else:
+        raise ValueError(f"unknown mode {mode!r}")
     return DetectionScore(len(truth), len(predicted), len(matches)), matches

@@ -107,3 +107,17 @@ def test_wide_items_with_random_gaps_always_fit():
         assert len(shelf.truth) == 10
         w = shelf.image.shape[1]
         assert all(box.x2 <= w for box, _ in shelf.truth)
+
+
+def test_packet_in_tile_matching():
+    tile = Box(0, 0, 200, 300)
+    packet = Box(40, 60, 160, 290)  # tight box on the packet inside the photo tile
+    logo = Box(80, 100, 100, 120)  # too small to count as the packet
+    outside = Box(150, 0, 400, 300)  # mostly outside the tile
+    strict, _ = score_detection([tile], [packet])
+    assert strict.matched == 0  # IoU 0.46: a strict scorer calls a good box a miss
+    inside, matches = score_detection([tile], [logo, packet, outside], mode="inside")
+    assert matches == [(0, 1)]
+    assert (inside.recall, inside.precision) == (1.0, 1 / 3)
+    with pytest.raises(ValueError):
+        score_detection([tile], [packet], mode="area")
