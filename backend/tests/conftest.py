@@ -1,11 +1,13 @@
-from pathlib import Path
+import importlib.util
 
 import pytest
 
 from shelfsense.catalogue.io import load_catalogue
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-SAMPLE_CATALOGUE = REPO_ROOT / "data" / "sample_catalogue.csv"
+from .paths import REPO_ROOT, SAMPLE_CATALOGUE  # noqa: F401  (re-exported for tests)
+
+if importlib.util.find_spec("fastapi") is not None:
+    from .api_support import catalogue, client, detector, shop  # noqa: F401  (shared fixtures)
 
 
 @pytest.fixture(scope="session")

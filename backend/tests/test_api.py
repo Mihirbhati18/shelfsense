@@ -1,72 +1,14 @@
-import os
-
 import cv2
 import numpy as np
 import pytest
 
 pytest.importorskip("fastapi")
-from fastapi.testclient import TestClient  # noqa: E402
 
-from shelfsense.api.app import create_app  # noqa: E402
-from shelfsense.api.config import Settings  # noqa: E402
-from shelfsense.api.services import Vision, WholeImageDetector  # noqa: E402
 from shelfsense.recognition.composite import compose_shelf  # noqa: E402
-from shelfsense.recognition.embeddings import ClassicalEmbedder  # noqa: E402
-from shelfsense.recognition.keypoints import KeypointVerifier  # noqa: E402
 
-from .conftest import SAMPLE_CATALOGUE  # noqa: E402
+from .api_support import jpeg, teach  # noqa: E402
 from .imaging import product_image, shelf_view  # noqa: E402
-
-
-class SwitchableDetector:
-    """Whole image by default; a test can set exact boxes for a shelf."""
-
-    def __init__(self):
-        self.boxes = None
-
-    def detect(self, image):
-        return list(self.boxes) if self.boxes is not None else WholeImageDetector().detect(image)
-
-
-def jpeg(image: np.ndarray) -> bytes:
-    return cv2.imencode(".jpg", image)[1].tobytes()
-
-
-@pytest.fixture()
-def detector():
-    return SwitchableDetector()
-
-
-@pytest.fixture()
-def client(tmp_path, detector):
-    url = os.environ.get("TEST_DATABASE_URL", f"sqlite:///{tmp_path / 'test.db'}")
-    settings = Settings(database_url=url, media_dir=tmp_path / "media", max_upload_mb=1)
-
-    def vision(_settings):
-        return Vision(ClassicalEmbedder(), detector, KeypointVerifier("orb"), "classical-v1")
-
-    app = create_app(settings, vision_factory=vision)
-    with TestClient(app) as c:
-        yield c
-    if url.startswith("postgresql"):  # leave a clean database for the next test
-        from shelfsense.api.db import Base, make_engine
-
-        Base.metadata.drop_all(make_engine(url))
-
-
-@pytest.fixture()
-def catalogue(client):
-    with open(SAMPLE_CATALOGUE, "rb") as handle:
-        r = client.post("/products/import", files={"file": ("c.csv", handle, "text/csv")})
-    assert r.status_code == 200, r.text
-    return {
-        p["product"]["display_name"]: p["product"] for p in client.get("/products?limit=50").json()
-    }
-
-
-@pytest.fixture()
-def shop(client):
-    return client.post("/shops", json={"name": "Ramesh Kirana"}).json()
+from .paths import SAMPLE_CATALOGUE  # noqa: E402
 
 
 def test_health_and_timing_header(client):
@@ -120,14 +62,6 @@ def test_product_crud_and_search(client, catalogue):
     assert client.get(f"/products/barcode/{first['barcode']}").json()["id"] == first["id"]
     assert client.get("/products/barcode/4006381333932").status_code == 400
     assert client.get("/products/barcode/4006381333931").status_code == 404
-
-
-def teach(client, shop, image, **form):
-    return client.post(
-        f"/shops/{shop['id']}/references",
-        files={"image": ("p.jpg", jpeg(image), "image/jpeg")},
-        data=form,
-    )
 
 
 def test_teaching_by_barcode_and_choice(client, catalogue, shop):

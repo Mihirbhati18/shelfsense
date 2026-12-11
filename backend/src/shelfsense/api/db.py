@@ -18,6 +18,7 @@ from sqlalchemy import (
     Integer,
     LargeBinary,
     String,
+    UniqueConstraint,
     create_engine,
     event,
 )
@@ -115,6 +116,44 @@ class ScanItem(Base):
     confirmed_product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id"))
 
     scan: Mapped[Scan] = relationship(back_populates="items")
+
+
+class Distributor(Base):
+    __tablename__ = "distributors"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    shop_id: Mapped[int] = mapped_column(ForeignKey("shops.id"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    lead_days: Mapped[float] = mapped_column(Float, default=2.0)
+
+
+class ShopProduct(Base):
+    """How one shop stocks one product: who supplies it and how it is ordered."""
+
+    __tablename__ = "shop_products"
+    __table_args__ = (UniqueConstraint("shop_id", "product_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    shop_id: Mapped[int] = mapped_column(ForeignKey("shops.id"), index=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
+    distributor_id: Mapped[int | None] = mapped_column(ForeignKey("distributors.id"))
+    pack_size: Mapped[int] = mapped_column(Integer, default=1)
+    safety_days: Mapped[float] = mapped_column(Float, default=1.0)
+    cover_days: Mapped[float] = mapped_column(Float, default=7.0)
+    priority: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class StockEventRow(Base):
+    __tablename__ = "stock_events"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    shop_id: Mapped[int] = mapped_column(ForeignKey("shops.id"), index=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(10))  # count | stock_in | sale
+    quantity: Mapped[float] = mapped_column(Float)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    source: Mapped[str] = mapped_column(String(20))  # scan | manual | delivery | voice
+    scan_id: Mapped[int | None] = mapped_column(ForeignKey("scans.id"))
 
 
 def make_engine(url: str):

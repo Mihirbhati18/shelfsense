@@ -9,6 +9,7 @@ pytest.importorskip("alembic")
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 from alembic.migration import MigrationContext  # noqa: E402
+from alembic.script import ScriptDirectory  # noqa: E402
 from sqlalchemy import create_engine, inspect  # noqa: E402
 
 from shelfsense.api.db import Base  # noqa: E402
@@ -40,7 +41,8 @@ def test_upgrade_matches_models_and_downgrade_cleans_up(url):
             migrated = {c["name"] for c in inspector.get_columns(name)}
             assert migrated == set(table.columns.keys()), name
         with engine.connect() as connection:
-            assert MigrationContext.configure(connection).get_current_revision() == "0001"
+            head = ScriptDirectory.from_config(config).get_current_head()
+            assert MigrationContext.configure(connection).get_current_revision() == head
     finally:
         command.downgrade(config, "base")
         remaining = set(inspect(engine).get_table_names()) - {"alembic_version"}
