@@ -1,0 +1,51 @@
+# Decisions log
+
+Each entry: the choice, the alternatives, and why. Newest first.
+
+## D-008: Product images come from the internet, kept out of the repository
+
+- **Choice:** collect product images from public web sources (Open Food Facts first), record each image's source URL, store them outside git.
+- **Alternatives:** photograph products in shops; commit images to the repo.
+- **Why:** much faster to build a catalogue. Images belong to their owners, so the repo publishes code only. Augmentation (lighting, blur, glare, perspective) narrows the gap between studio images and shelf photos.
+
+## D-007: Promise "never run out", not exact stock
+
+- **Choice:** estimate stock from real counts plus a learned sales rate; exact stock only for shops that already record sales.
+- **Alternatives:** require every sale to be recorded.
+- **Why:** most small shops never bill, so exact stock would need a habit they do not have.
+
+## D-006: Barcode-anchored teaching
+
+- **Choice:** a new packed product is identified once by its barcode; after that, photos are matched only against the shop's own products.
+- **Alternatives:** identify every product from the front of the pack against all products in India.
+- **Why:** turns open-world recognition into a closed set of a few hundred items, which is far more accurate, and every reference starts verified.
+
+## D-005: Green needs two independent signals
+
+- **Choice:** auto-accept only when two of picture, keypoints, label text and barcode agree.
+- **Alternatives:** accept on a high image-similarity score.
+- **Why:** a wrong automatic match would be saved as a reference and repeat forever.
+
+## D-004: Retrieval instead of retraining
+
+- **Choice:** store embeddings of confirmed crops in a vector index and match by nearest neighbour.
+- **Alternatives:** train a classifier and retrain for every new product.
+- **Why:** a new product is learned from one photo instantly, with no training run.
+
+## D-003: Free, open-source models only
+
+- **Choice:** YOLO, CLIP, OpenCV, PaddleOCR and a small vision-language model (Florence-2) on our own hardware.
+- **Alternatives:** paid vision APIs.
+- **Why:** no per-photo cost for low-margin shops. The development GPU has 4 GB, which rules out 7B vision-language models.
+
+## D-002: Phone web app (PWA) plus Python backend
+
+- **Choice:** camera and review screen in the browser; heavy AI on the server.
+- **Alternatives:** native Android app.
+- **Why:** one codebase, nothing to install, and cheap phones stay fast. Native can come later for offline recognition.
+
+## D-001: Shop levels
+
+- **Choice:** the same stock record fed by different inputs depending on what a shop already has (notebook, UPI, barcode scanner, billing software).
+- **Alternatives:** one input method for every shop.
+- **Why:** meets each shop where it is and works alongside existing billing software instead of replacing it.

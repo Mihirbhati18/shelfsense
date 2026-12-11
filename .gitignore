@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Secrets and local config
+.env
+*.local
+
+# Data that must not be published:
+# product images collected from the internet, raw dumps, model weights
+data/images/
+data/raw/
+data/processed/
+models/
+*.pt
+*.onnx
+*.jsonl.gz
+*.csv.gz
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Debug and archives
+*.log
+*.zip
