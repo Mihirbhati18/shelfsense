@@ -79,6 +79,11 @@ def decide(signals: Signals, thresholds: Thresholds | None = None) -> Verdict:
 
     candidate = s.image_key if s.image_similarity >= t.image_low else None
     if candidate is None:
+        # A weak overall picture (dim light, odd angle) can still carry a clear
+        # exact-print match; that is worth suggesting, never auto-accepting.
+        if s.keypoint_key:
+            options = _unique([s.keypoint_key, text_key])
+            return Verdict(Level.YELLOW, s.keypoint_key, options, ["matched by exact print"])
         if text_key:
             return Verdict(Level.YELLOW, text_key, [text_key], ["suggested from label text"])
         return Verdict(Level.RED, None, [], ["not recognised"])
