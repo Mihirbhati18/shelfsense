@@ -45,6 +45,18 @@ Reorder alerts fire when days of stock left is at most the distributor's deliver
 | `keypoints.py` | ORB/SIFT keypoints, Lowe ratio test, RANSAC homography; `best_match` picks a variant only with a clear margin over the runner-up |
 | `decision.py` | Combines picture, keypoints, label text and barcode into green / yellow / red |
 | `teaching.py` | Barcode teaching (trusted), choice teaching (pending), promotion, clean-up |
+| `clip_embedder.py` | CLIP image and text embeddings (optional `vision` extra) |
+| `augment.py`, `evaluate.py` | Shelf-style augmentation; retrieval benchmark behind `shelfsense evaluate` |
+
+### Shelf detection (phase 3)
+
+| Module | Responsibility |
+| --- | --- |
+| `detection.py` | `Detector` interface; NMS, size/shape filters, nested-box resolution, cropping |
+| `owl_detector.py` | OWLv2 open-vocabulary detector (optional `vision` extra) |
+| `shelf.py` | End-to-end recognizer: detect, embed, retrieve, keypoint re-rank, decide, count |
+| `composite.py` | Shelf composites from real photos with exact ground truth; IoU and packet-in-tile scoring |
+| `scripts/evaluate_shelf.py` | End-to-end benchmark on composites |
 
 ### Catalogue (phase 1)
 

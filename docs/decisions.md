@@ -2,6 +2,18 @@
 
 Each entry: the choice, the alternatives, and why. Newest first.
 
+## D-014: Nested boxes are resolved by confidence, and composites are scored packet-in-tile
+
+- **Choice:** a box inside a higher-scoring box is a part and is dropped; a box holding two or more boxes that score as high is a row and is dropped. Composites are scored by "packet inside its photo tile", with strict IoU reported alongside.
+- **Alternatives:** drop any box that contains two others; score with IoU 0.5 only.
+- **Why:** measured on 60 packets, the old rule deleted whole packets (Maggi, Lay's, KitKat) and kept their logos: strict recall 68.3%, precision 51.9%. The new rule reached 78.3% / 72.3% strict and 100% / 92.3% packet-in-tile. Strict IoU alone under-reports because each true box is a whole photo tile while the detector correctly boxes only the packet inside it.
+
+## D-013: Open-vocabulary detection (OWLv2) instead of training YOLO; MIT licence
+
+- **Choice:** OWLv2 (Apache-2.0) with text prompts ("a product packet", "a plastic bottle", "a jar", ...), no training. The repository is MIT licensed.
+- **Alternatives:** Ultralytics YOLO trained on SKU-110K; train a detector on our own labelled shelves.
+- **Why:** Ultralytics YOLO is AGPL-3.0, which would make the whole repository AGPL, and has no ready shelf weights: training needs a 13 GB dataset and many hours on a 4 GB GPU. OWLv2 works today and stays behind the `Detector` interface, so a small fast detector can later be trained on its outputs (knowledge distillation) if 3.7 s per photo is too slow.
+
 ## D-012: CLIP with SIFT re-ranking is the default recognition path
 
 - **Choice:** CLIP ViT-B/32 embeddings for retrieval, then SIFT keypoint re-ranking of the top candidates.

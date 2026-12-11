@@ -124,3 +124,10 @@ def test_custom_thresholds():
     strict = Thresholds(image_high=0.99, image_low=0.95)
     verdict = decide(Signals(image_key="surf", image_similarity=0.9), strict)
     assert verdict.level is Level.RED
+
+
+def test_weak_picture_with_clear_keypoints_is_a_suggestion():
+    verdict = decide(Signals(image_key="surf", image_similarity=0.2, keypoint_key="dettol"))
+    assert verdict.level is Level.YELLOW
+    assert verdict.product_key == "dettol"
+    assert verdict.reasons == ["matched by exact print"]
