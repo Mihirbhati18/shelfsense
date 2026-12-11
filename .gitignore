@@ -39,3 +39,7 @@ Thumbs.db
 # Debug and archives
 *.log
 *.zip
+
+# Local API data
+media/
+*.db

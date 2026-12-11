@@ -1,0 +1,35 @@
+# Local stack: PostgreSQL (with pgvector) + API.
+#   cp .env.example .env    # then set POSTGRES_PASSWORD
+#   docker compose up --build
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: shelfsense
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: shelfsense
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shelfsense"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://shelfsense:${POSTGRES_PASSWORD}@db:5432/shelfsense
+      SHELFSENSE_EMBEDDER: ${SHELFSENSE_EMBEDDER:-baseline}
+      SHELFSENSE_DETECTOR: ${SHELFSENSE_DETECTOR:-whole}
+      SHELFSENSE_KEYPOINTS: ${SHELFSENSE_KEYPOINTS:-sift}
+    ports:
+      - "8000:8000"
+    volumes:
+      - media:/data
+
+volumes:
+  db-data:
+  media:

@@ -54,12 +54,19 @@ class ReferenceIndex:
         return len(self.references)
 
     def add(
-        self, product_key: str, vector: np.ndarray, status: RefStatus = RefStatus.PENDING
+        self,
+        product_key: str,
+        vector: np.ndarray,
+        status: RefStatus = RefStatus.PENDING,
+        ref_id: int | None = None,
     ) -> Reference:
+        """Add a reference. ``ref_id`` lets a database keep its own ids."""
         vector = l2_normalize(np.asarray(vector, dtype=np.float32).reshape(1, -1))
         if vector.shape[1] != self.dim:
             raise ValueError(f"expected a {self.dim}-d vector, got {vector.shape[1]}")
-        ref = Reference(next(self._ids), product_key, status)
+        if ref_id is not None and any(r.ref_id == ref_id for r in self.references):
+            raise ValueError(f"reference id {ref_id} already exists")
+        ref = Reference(ref_id if ref_id is not None else next(self._ids), product_key, status)
         self._vectors = np.vstack([self._vectors, vector])
         self.references.append(ref)
         return ref
