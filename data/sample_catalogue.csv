@@ -1,0 +1,17 @@
+barcode,brand,product,variant,size,mrp,pack_type,units_per_pack,category,image_file,source
+2000000000015,Maggi,Noodles,Masala,70 g,14,single,1,noodles,maggi-masala-70g-front.jpg,sample
+2000000000022,Maggi,Noodles,Masala,140 g,28,single,1,noodles,maggi-masala-140g-front.jpg,sample
+2000000000039,Maggi,Noodles,Masala,70 g,672,carton,48,noodles,,sample
+2000000000046,Maggi,Noodles,Atta,80 g,15,single,1,noodles,maggi-atta-80g-front.jpg,sample
+2000000000053,Maggi,Noodles,Atta,290 g,55,single,1,noodles,,sample
+2000000000060,Yippee,Noodles,Magic Masala,70 g,14,single,1,noodles,,sample
+2000000000077,Parle,Parle-G Biscuits,Original,70 g,5,single,1,biscuits,parle-g-70g-front.jpg,sample
+2000000000084,Parle,Parle-G Biscuits,Original,250 g,25,single,1,biscuits,,sample
+2000000000091,Britannia,Good Day,Cashew,4 x 50 g,40,multipack,4,biscuits,,sample
+2000000000107,Surf Excel,Detergent Powder,Easy Wash,1 kg,140,single,1,detergent,,sample
+2000000000114,Dettol,Antiseptic Liquid,Original,125 ml,70,single,1,personal care,,sample
+2000000000121,Dettol,Antiseptic Liquid,Original,250 ml,130,single,1,personal care,,sample
+2000000000138,Amul,Butter,Pasteurised,100 g,58,single,1,dairy,,sample
+2000000000145,Fortune,Sunflower Oil,Refined,1 L,165,single,1,oil,,sample
+2000000000152,Dolo,650 Tablets,,15 tablets,32,strip,15,medicine,,sample
+2000000000169,Loose,Toor Dal,,1 kg,160,loose,1,staples,,sample
