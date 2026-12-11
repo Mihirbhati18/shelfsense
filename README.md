@@ -5,7 +5,7 @@
 [![CI](https://github.com/Mihirbhati18/shelfsense/actions/workflows/ci.yml/badge.svg)](https://github.com/Mihirbhati18/shelfsense/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> Status: **phase 3 of 7**: shelf photo in, recognised and counted products out (Python library and command line). The API, the phone app and stock estimation come next. Everything under "Built" works today; everything under "Planned" does not exist yet.
+> Status: **phase 4 of 7**: REST API and database on top of shelf recognition. The phone app and stock estimation come next. Everything under "Built" works today; everything under "Planned" does not exist yet.
 
 ## Who it is for
 
@@ -29,6 +29,8 @@ shelf photo
 
 ### Built
 
+- **REST API (FastAPI)**: shops, catalogue (search, CSV import, barcode lookup), teaching by barcode or choice, shelf scans, item confirmation that teaches the shop; request timing header on every response
+- **Database**: SQLAlchemy 2.0 models with Alembic migrations; SQLite locally, PostgreSQL (pgvector image) verified in CI; Docker image and compose stack
 - **Shelf detection** with OWLv2, an open-vocabulary detector: finds packets from text prompts with no training on shelf data, plus clean-up (non-maximum suppression, size and shape filters, nested-box resolution)
 - **End-to-end shelf recognizer**: detect, crop, recognise, decide green / yellow / red, count per product
 - **Retrieval-based few-shot recognition**: confirmed crops are stored as embeddings; a new product is learned from one photo with no training
@@ -42,15 +44,15 @@ shelf photo
 ### Planned
 
 - OCR on crops, and a vision-language model for products with no reference
-- PostgreSQL + pgvector for the shared reference library
-- FastAPI REST API and a mobile-first PWA with a smart camera
+- pgvector similarity search for the shared reference library across shops
+- A mobile-first PWA with a smart camera
 - Stock estimation for shops without billing and a lead-time-aware reorder list
 - A small fast detector trained on OWLv2's detections (knowledge distillation) if speed requires it
 
 ## Tech stack
 
-Python 3.10 · PyTorch · Hugging Face Transformers (OWLv2) · OpenCLIP · OpenCV · NumPy · pandas · pydantic · RapidFuzz · pytest · Ruff · GitHub Actions
-(Planned: FastAPI, PostgreSQL + pgvector, React PWA, Docker)
+Python 3.10 · FastAPI · SQLAlchemy · Alembic · PostgreSQL · SQLite · Docker · PyTorch · Hugging Face Transformers (OWLv2) · OpenCLIP · OpenCV · NumPy · pandas · pydantic · RapidFuzz · pytest · Ruff · GitHub Actions
+(Planned: pgvector search, React PWA)
 
 ## Quick start
 
@@ -71,6 +73,31 @@ python scripts/evaluate_shelf.py PATH/TO/IMAGES --shelves 6 --per-shelf 10
 
 `PATH/TO/IMAGES` holds one folder per product with two or more photos; see [data/README.md](data/README.md).
 
+### Run the API
+
+```bash
+pip install -e ".[api,vision]"
+alembic upgrade head
+uvicorn shelfsense.api.main:app --reload      # docs at http://localhost:8000/docs
+```
+
+Or with Docker (PostgreSQL + API; light models by default):
+
+```bash
+cp .env.example .env    # set POSTGRES_PASSWORD
+docker compose up --build
+```
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/shops` | Create a shop |
+| GET | `/products?q=` | Search the catalogue with OCR-style text |
+| POST | `/products/import` | Import a catalogue CSV |
+| GET | `/products/barcode/{code}` | Look up by barcode (check digit verified) |
+| POST | `/shops/{id}/references` | Teach a product from a photo, by barcode (trusted) or product id (pending) |
+| POST | `/shops/{id}/scans` | Recognise and count every packet on a shelf photo |
+| POST | `/shops/{id}/scans/{scan}/items/{item}/confirm` | Confirm an item; its crop teaches the shop |
+
 ## Results
 
 All results below were measured on an NVIDIA RTX 3050 Laptop GPU (4 GB). Product photos come from [Open Food Facts](https://world.openfoodfacts.org/) (contributors' phone photos, CC BY-SA) and are not stored in this repository.
@@ -90,6 +117,19 @@ Shelf composites: 6 shelves, 10 packets each (60 packets), built by placing real
 
 How to read this: each true box is a whole photo tile, background included, while the detector boxes only the packet inside it, so strict IoU matching counts many good boxes as misses; packet-in-tile matching is the fairer measure and both are reported. Composites contain real packaging but not real shelf clutter, so real shelf photos will score lower. Of 15 auto-accepted packets, one was wrong.
 
+### Through the API
+
+Real models (OWLv2 + CLIP + SIFT) on the RTX 3050, SQLite: 32 products taught through `POST /shops/{id}/references`, then 3 composite shelves of 10 real-product photos scanned through `POST /shops/{id}/scans`.
+
+| Measure | Result |
+| --- | --- |
+| Teach request (median) | 47 ms (first request 19.9 s: models load once) |
+| Scan request (median) | 4.25 s |
+| Packets found | 30 / 30 |
+| Packets named correctly | 22 / 30 |
+
+All items were yellow: products taught by choice start on probation, so nothing is auto-accepted until confirmed (by design).
+
 ### Recognition from one reference photo
 
 32 products including size look-alikes (Sprite 250 ml / 600 ml / 2.25 L, Thums Up 250 ml / 740 ml / 1 L, Maaza 600 ml / 1.2 L). 36 queries: 30 real photos, 6 augmented views for two products with a single photo.
@@ -108,7 +148,7 @@ The test set is small: one query is about 3 points.
 
 ## Tests
 
-153 tests, 99% line coverage. CI runs lint, format check and tests on every push and pull request. Tests that need PyTorch, model weights or the local photo set (CLIP, OWLv2) run on the development machine and are skipped in CI.
+163 tests, 98% line coverage. CI runs lint, format check and tests on SQLite, the API and migration tests again on PostgreSQL, and builds and smoke-tests the Docker image. Tests that need PyTorch, model weights or the local photo set (CLIP, OWLv2) run on the development machine and are skipped in CI.
 
 ```bash
 cd backend
@@ -126,7 +166,8 @@ ruff check src tests scripts
 - Not yet tested on real, cluttered shelf photos with labels; composites are the closest measured setting.
 - Counts are *visible* packets; packets hidden behind the front row are not counted.
 - 3.7 s per shelf photo on a laptop GPU; a phone would send photos to a server.
-- No OCR, API or phone app yet (see "Planned").
+- No OCR or phone app yet (see "Planned"); the API has no authentication yet, so it is for local use only.
+- Reference search runs in memory per shop; pgvector search for a shared library across shops is planned.
 - The sample catalogue uses synthetic in-store barcodes (prefix 2xx), not real product barcodes.
 
 ## License

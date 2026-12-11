@@ -34,6 +34,21 @@ Reorder alerts fire when days of stock left is at most the distributor's deliver
 
 ## Built so far
 
+### API and database (phase 4)
+
+`backend/src/shelfsense/api/`
+
+| Module | Responsibility |
+| --- | --- |
+| `config.py` | Settings from environment variables |
+| `db.py` | SQLAlchemy models: shops, products, product_references, scans, scan_items |
+| `services.py` | Model loading, per-shop reference index cache, image storage |
+| `schemas.py` | Request and response bodies |
+| `app.py` | FastAPI routes; timing middleware |
+| `../migrations/` | Alembic schema migrations |
+
+Teaching stores the crop on disk and its embedding in the database, then invalidates the shop's cached index. A scan runs the shelf recognizer against that index and stores every item with its level and candidate products; confirming an item adds its crop as a new pending reference.
+
 ### Recognition core (phase 2)
 
 `backend/src/shelfsense/recognition/`

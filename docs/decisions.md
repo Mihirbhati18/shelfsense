@@ -2,6 +2,12 @@
 
 Each entry: the choice, the alternatives, and why. Newest first.
 
+## D-015: SQLite locally, PostgreSQL proven in CI; per-shop index in memory
+
+- **Choice:** SQLAlchemy models and Alembic migrations that run on both SQLite and PostgreSQL. Local development uses SQLite; CI runs the API and migration tests against a PostgreSQL (pgvector) service. Embeddings are stored as float32 bytes with model name and dimension; each shop's reference index is rebuilt in memory from the database and invalidated on change.
+- **Alternatives:** PostgreSQL only; pgvector search from the start.
+- **Why:** the development laptop has no Docker yet, and SQLite keeps setup to one command. One shop has a few hundred references, so exact in-memory search takes milliseconds; pgvector becomes worth it for the shared library across shops. Storing the model name stops references from different models being mixed in one search. The table is named `product_references` because `references` is a reserved SQL word.
+
 ## D-014: Nested boxes are resolved by confidence, and composites are scored packet-in-tile
 
 - **Choice:** a box inside a higher-scoring box is a part and is dropped; a box holding two or more boxes that score as high is a row and is dropped. Composites are scored by "packet inside its photo tile", with strict IoU reported alongside.
