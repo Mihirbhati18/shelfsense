@@ -28,7 +28,8 @@ ShelfSense learns each product once (from its barcode, or from a suggestion the 
 
 ### Planned
 
-- Product detection on shelf photos (YOLO) and a learned embedding model (CLIP), measured against the classical baseline
+- Product detection on shelf photos (YOLO)
+- Recognition accuracy on real product photos
 - OCR on crops, and a vision-language model for products with no reference
 - PostgreSQL + pgvector for the shared reference library
 - FastAPI REST API, PostgreSQL, mobile-first PWA with a smart camera
@@ -36,8 +37,8 @@ ShelfSense learns each product once (from its barcode, or from a suggestion the 
 
 ## Tech stack
 
-Python 3.10 · NumPy · OpenCV · pandas · pydantic · RapidFuzz · pytest · Ruff · GitHub Actions
-(Planned: FastAPI, PostgreSQL + pgvector, PyTorch, React PWA, Docker)
+Python 3.10 · NumPy · OpenCV · PyTorch · OpenCLIP · pandas · pydantic · RapidFuzz · pytest · Ruff · GitHub Actions
+(Planned: FastAPI, PostgreSQL + pgvector, React PWA, Docker)
 
 ## Quick start
 
@@ -52,11 +53,28 @@ shelfsense validate ../data/sample_catalogue.csv
 
 # Search it the way OCR text would arrive
 shelfsense search ../data/sample_catalogue.csv "MAGG1 ATTA 80g"
+
+# Optional: CLIP embeddings (PyTorch; GPU recommended, weights download on first use)
+pip install -e ".[vision]"
+python scripts/make_synthetic_eval.py ../data/processed/synthetic_eval
+shelfsense evaluate ../data/processed/synthetic_eval --embedder baseline clip fusion --augmented 5
 ```
+
+## Results
+
+**Synthetic benchmark only.** 30 generated packets in 15 look-alike pairs (same brand and colour, different size text and print), one reference each, 5 shelf-style augmented views per packet as queries (150 queries). Real-photo results will replace this table.
+
+| Embedding | Image top-1 | Image top-3 | + keypoint re-ranking (top-1) | Embedding time |
+| --- | --- | --- | --- | --- |
+| Classical baseline | 61.3% | 86.7% | 84.7% | 1.0 ms/image (CPU) |
+| CLIP ViT-B/32 | 21.3% | 44.7% | 46.0% | 6.7 ms/image (RTX 3050) |
+| Fusion (0.5 / 0.5) | 66.7% | 84.0% | 86.0% | |
+
+What this shows: keypoint re-ranking adds about 23 points on look-alike variants. CLIP picks the right *brand* only 29% of the time on these flat synthetic cards, so this set cannot judge CLIP fairly; real packaging photos are needed before choosing the production embedder (decision D-011).
 
 ## Tests
 
-124 tests, 99% line coverage. Recognition tests use generated packet images (coloured cards with brand text and seeded print patterns, viewed rotated, scaled and dimmed) so they run in CI without real photos. CI runs lint, format check and tests on every push and pull request.
+134 tests, 99% line coverage (the CLIP tests run locally and are skipped in CI, which does not install PyTorch). Recognition tests use generated packet images (coloured cards with brand text and seeded print patterns, viewed rotated, scaled and dimmed) so they run in CI without real photos. CI runs lint, format check and tests on every push and pull request.
 
 ```bash
 cd backend

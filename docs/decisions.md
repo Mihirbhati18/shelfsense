@@ -2,6 +2,13 @@
 
 Each entry: the choice, the alternatives, and why. Newest first.
 
+## D-011: Keep baseline, CLIP and fusion; choose the embedder on real photos
+
+- **Choice:** ship all three behind the `Embedder` interface and decide with `shelfsense evaluate` on real product images.
+- **Alternatives:** adopt CLIP because it is the stronger model in general.
+- **Why:** on the synthetic benchmark CLIP scored 21.3% top-1 against 61.3% for the baseline, and found the right brand only 29% of the time. Flat generated cards lack the photographic detail CLIP was trained on, so the synthetic set says more about the data than the model. Fusion was best (66.7%; 86.0% with keypoints). The choice waits for real data instead of a guess.
+- **Also fixed:** OpenAI CLIP weights need the QuickGELU activation (`ViT-B-32-quickgelu`); the plain config loads silently with mismatched activations.
+
 ## D-010: A classical embedding baseline first, behind an interface
 
 - **Choice:** an `Embedder` interface with a colour-histogram + edge-layout baseline; CLIP plugs in later as an optional extra.
