@@ -3,8 +3,9 @@
 **Point a phone at a shop shelf; get a stock list and a daily reorder list, without typing and without billing software.**
 
 [![CI](https://github.com/Mihirbhati18/shelfsense/actions/workflows/ci.yml/badge.svg)](https://github.com/Mihirbhati18/shelfsense/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> Status: **phase 2 of 7** (recognition core, without the detector and the learned embedding model yet). The demo GIF, live link and results table will be added as later phases land. Everything listed under "Built" works today; everything under "Planned" does not exist yet.
+> Status: **phase 3 of 7**: shelf photo in, recognised and counted products out (Python library and command line). The API, the phone app and stock estimation come next. Everything under "Built" works today; everything under "Planned" does not exist yet.
 
 ## Who it is for
 
@@ -12,32 +13,43 @@ India has over a crore of small kirana and medical shops. Most of them never iss
 
 ShelfSense learns each product once (from its barcode, or from a suggestion the shopkeeper taps), then recognises it from shelf photos and estimates stock from periodic counts instead of sales records.
 
+## How it works
+
+```
+shelf photo
+  -> find packets       OWLv2 open-vocabulary detection ("a packet", "a bottle", "a jar")
+  -> fingerprint        CLIP embeddings
+  -> match              nearest references of this shop (retrieval, no training)
+  -> check exact print  SIFT keypoints + RANSAC, winner must beat runner-up by 1.3x
+  -> decide             green only if two independent signals agree on a trusted reference
+  -> count              visible packets per product
+```
+
 ## Features
 
 ### Built
 
-- **Product catalogue** with a strict record format (brand, product, variant, size, pack type) and duplicate detection
-- **GTIN/EAN barcode validation** with check-digit verification and Indian (890) prefix detection
-- **Size parsing** from free text ("1.5 L", "4 x 70 g", "500ml") into normalised base units
-- **OCR-text catalogue search**: fuzzy matching that tolerates OCR errors ("MAGG1 ATTA 80g") and boosts candidates whose size matches
-- **Open Food Facts importer** that streams the public dump and keeps only Indian products
-- **Retrieval-based few-shot recognition**: confirmed crops are stored as embeddings; recognising a product is a nearest-neighbour search, so a new product is learned from one photo with no training
-- **Keypoint verification** (ORB or SIFT + RANSAC homography) that picks the exact variant by comparing candidates: the winner must beat the runner-up by a clear margin
-- **Decision engine**: auto-accept only when two independent signals agree (picture, keypoints, label text, barcode) on a trusted reference; any disagreement becomes "please look again"
-- **Barcode-anchored teaching** with probation: barcode-taught references are trusted at once, tapped suggestions are promoted after a master-image match or repeated confirmations, and outlier references are quarantined
+- **Shelf detection** with OWLv2, an open-vocabulary detector: finds packets from text prompts with no training on shelf data, plus clean-up (non-maximum suppression, size and shape filters, nested-box resolution)
+- **End-to-end shelf recognizer**: detect, crop, recognise, decide green / yellow / red, count per product
+- **Retrieval-based few-shot recognition**: confirmed crops are stored as embeddings; a new product is learned from one photo with no training
+- **CLIP embeddings** (with a classical baseline and a fusion option behind one interface)
+- **Keypoint verification** (SIFT or ORB + RANSAC homography) that separates look-alike sizes by comparing candidates
+- **Decision engine**: auto-accept only when two independent signals agree on a trusted reference; disagreements become "please look again"
+- **Barcode-anchored teaching** with probation, promotion and quarantine of outlier references
+- **Product catalogue**: strict record format, GTIN check-digit validation, size parsing, OCR-tolerant search, Open Food Facts importer
+- **Evaluation tools**: retrieval benchmark (`shelfsense evaluate`) and end-to-end shelf benchmark on composites of real photos
 
 ### Planned
 
-- Product detection on shelf photos (YOLO)
-- Recognition accuracy on real product photos
 - OCR on crops, and a vision-language model for products with no reference
 - PostgreSQL + pgvector for the shared reference library
-- FastAPI REST API, PostgreSQL, mobile-first PWA with a smart camera
+- FastAPI REST API and a mobile-first PWA with a smart camera
 - Stock estimation for shops without billing and a lead-time-aware reorder list
+- A small fast detector trained on OWLv2's detections (knowledge distillation) if speed requires it
 
 ## Tech stack
 
-Python 3.10 · NumPy · OpenCV · PyTorch · OpenCLIP · pandas · pydantic · RapidFuzz · pytest · Ruff · GitHub Actions
+Python 3.10 · PyTorch · Hugging Face Transformers (OWLv2) · OpenCLIP · OpenCV · NumPy · pandas · pydantic · RapidFuzz · pytest · Ruff · GitHub Actions
 (Planned: FastAPI, PostgreSQL + pgvector, React PWA, Docker)
 
 ## Quick start
@@ -48,57 +60,61 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -e ".[dev]"
 
-# Validate the sample catalogue
 shelfsense validate ../data/sample_catalogue.csv
-
-# Search it the way OCR text would arrive
 shelfsense search ../data/sample_catalogue.csv "MAGG1 ATTA 80g"
 
-# Optional: CLIP embeddings (PyTorch; GPU recommended, weights download on first use)
+# Vision models (PyTorch, CLIP, OWLv2; GPU recommended, weights download on first use)
 pip install -e ".[vision]"
-python scripts/make_synthetic_eval.py ../data/processed/synthetic_eval
-shelfsense evaluate ../data/processed/synthetic_eval --embedder baseline clip fusion --augmented 5
+shelfsense evaluate PATH/TO/IMAGES --embedder baseline clip fusion --keypoints sift
+python scripts/evaluate_shelf.py PATH/TO/IMAGES --shelves 6 --per-shelf 10
 ```
+
+`PATH/TO/IMAGES` holds one folder per product with two or more photos; see [data/README.md](data/README.md).
 
 ## Results
 
-### Real product photos
+All results below were measured on an NVIDIA RTX 3050 Laptop GPU (4 GB). Product photos come from [Open Food Facts](https://world.openfoodfacts.org/) (contributors' phone photos, CC BY-SA) and are not stored in this repository.
 
-32 Indian packaged products from [Open Food Facts](https://world.openfoodfacts.org/) (photos taken by contributors on phones: in hand, on tables, close-ups), including size look-alikes (Sprite 250 ml / 600 ml / 2.25 L, Thums Up 250 ml / 740 ml / 1 L, Maaza 600 ml / 1.2 L, Kurkure Masala Munch 78 g / 41.5 g). One photo per product is the reference; a *different* photo of the same product is the query. Two products had only one usable front photo and were tested with 3 augmented views each, so 36 queries: 30 real, 6 augmented.
+### End to end: shelf photo to named products
+
+Shelf composites: 6 shelves, 10 packets each (60 packets), built by placing real photos of 32 Indian products on a generated shelf, so every packet's position and identity is known. References are a *different* photo of each product.
+
+| Measure | Result |
+| --- | --- |
+| Packets found (packet-in-tile recall) | **100%** (60 / 60) |
+| Detection precision (packet-in-tile) | **92.3%** |
+| Detection, strict IoU 0.5 (recall / precision) | 78.3% / 72.3% |
+| Packets named correctly | **75.0%** (45 / 60) |
+| Auto-accepted (green) and correct | 14 of 15 |
+| Time per shelf photo | 3.7 s mean, 4.1 s max |
+
+How to read this: each true box is a whole photo tile, background included, while the detector boxes only the packet inside it, so strict IoU matching counts many good boxes as misses; packet-in-tile matching is the fairer measure and both are reported. Composites contain real packaging but not real shelf clutter, so real shelf photos will score lower. Of 15 auto-accepted packets, one was wrong.
+
+### Recognition from one reference photo
+
+32 products including size look-alikes (Sprite 250 ml / 600 ml / 2.25 L, Thums Up 250 ml / 740 ml / 1 L, Maaza 600 ml / 1.2 L). 36 queries: 30 real photos, 6 augmented views for two products with a single photo.
 
 | Embedding | Top-1 | Top-3 | + ORB re-rank | + SIFT re-rank | Embedding time |
 | --- | --- | --- | --- | --- | --- |
 | Classical baseline | 41.7% | 50.0% | 52.8% | | 1.6 ms/image (CPU) |
-| **CLIP ViT-B/32** | **69.4%** | **83.3%** | 77.8% | **80.6%** | 10.2 ms/image (RTX 3050) |
+| **CLIP ViT-B/32** | **69.4%** | **83.3%** | 77.8% | **80.6%** | 10.2 ms/image |
 | Fusion (0.5 / 0.5) | 69.4% | 80.6% | 72.2% | 69.4% | 13.6 ms/image |
 
-Best: **CLIP with SIFT re-ranking, 80.6% top-1** from a single reference photo per product and no training. The test set is small (36 queries), so differences of one or two queries (about 3 points each) are within noise. Images are not in the repository; `data/images/sources.csv` (local) lists each image's URL, barcode and licence (CC BY-SA).
+The test set is small: one query is about 3 points.
 
 ### Synthetic benchmark
 
-30 generated packets in 15 look-alike pairs, 5 augmented views each (150 queries).
-
-| Embedding | Top-1 | Top-3 | + ORB re-rank |
-| --- | --- | --- | --- |
-| Classical baseline | 61.3% | 86.7% | 84.7% |
-| CLIP ViT-B/32 | 21.3% | 44.7% | 46.0% |
-| Fusion (0.5 / 0.5) | 66.7% | 84.0% | 86.0% |
-
-The ranking flips on real photos: flat generated cards lack the photographic detail CLIP was trained on. Kept as a regression check, not as evidence for model choice (decisions D-011, D-012).
+30 generated packets in 15 look-alike pairs, 150 augmented queries. The ranking is the reverse of real photos (baseline 61.3% top-1, CLIP 21.3%): generated cards lack photographic detail, and OWLv2 does not detect them at all. Kept as a regression check only (decisions D-011, D-012).
 
 ## Tests
 
-134 tests, 99% line coverage (the CLIP tests run locally and are skipped in CI, which does not install PyTorch). Recognition tests use generated packet images (coloured cards with brand text and seeded print patterns, viewed rotated, scaled and dimmed) so they run in CI without real photos. CI runs lint, format check and tests on every push and pull request.
+153 tests, 99% line coverage. CI runs lint, format check and tests on every push and pull request. Tests that need PyTorch, model weights or the local photo set (CLIP, OWLv2) run on the development machine and are skipped in CI.
 
 ```bash
 cd backend
 pytest --cov=shelfsense
-ruff check src tests
+ruff check src tests scripts
 ```
-
-## Data
-
-Product images are not stored in this repository. See [data/README.md](data/README.md) for how the catalogue and images are sourced and credited.
 
 ## Docs
 
@@ -107,10 +123,15 @@ Product images are not stored in this repository. See [data/README.md](data/READ
 
 ## Limits
 
-- Shelf detection, OCR on images, the API and the app are not built yet (see "Planned").
-- Recognition is tested on generated images only; accuracy on real shelf photos is not measured yet.
-- The embedding in use is a classical baseline (colour histogram + edge layout). It separates brands but not sizes of one brand; keypoint verification handles sizes.
+- Not yet tested on real, cluttered shelf photos with labels; composites are the closest measured setting.
+- Counts are *visible* packets; packets hidden behind the front row are not counted.
+- 3.7 s per shelf photo on a laptop GPU; a phone would send photos to a server.
+- No OCR, API or phone app yet (see "Planned").
 - The sample catalogue uses synthetic in-store barcodes (prefix 2xx), not real product barcodes.
+
+## License
+
+[MIT](LICENSE). Models used: OWLv2 and CLIP (Apache-2.0 / MIT licensed weights), downloaded at runtime.
 
 ## Author
 
