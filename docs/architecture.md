@@ -1,0 +1,46 @@
+# Architecture
+
+ShelfSense has three parts: a phone web app (PWA) that takes good photos, a Python backend that understands them, and a product catalogue that every answer is checked against.
+
+```
+Phone (PWA)                              Backend (FastAPI)
+-----------                              -----------------
+smart camera: light, blur, tilt   --->   detection (YOLO): where are the packets
+barcode scan                      photo  grouping (CLIP embeddings)
+review screen (green/yellow/red)  <---   matching: reference search (pgvector) + keypoints
+stock, reorder list               result OCR + vision-language model for new products
+                                         catalogue grounding, verification rules
+                                         stock estimation, reorder engine
+                                         PostgreSQL + pgvector
+```
+
+## Recognition flow
+
+1. **Divide:** the detector finds each packet; look-alike packets are grouped so one confirmation labels the whole group.
+2. **Match known products:** each group is compared with the shop's own reference photos (a closed set of a few hundred products).
+3. **Confirm:** a match is shown green only with two independent signals (picture + keypoints, picture + label text, or a barcode).
+4. **Learn new products:** scan the barcode once, or tap one of the suggestions built from OCR text, the vision model and the catalogue.
+5. **Save:** the confirmed crop becomes a new reference; no model is retrained.
+
+## Stock without billing
+
+Stock is anchored by real counts (shelf photos plus confirmation). Between counts:
+
+- sold = previous count + stock in - new count
+- the daily sales rate is an exponentially weighted moving average, so recent weeks count more
+- estimated stock = last count + stock in - days x rate, shown as a range
+
+Reorder alerts fire when days of stock left is at most the distributor's delivery time plus a safety margin.
+
+## Built so far (phase 1)
+
+`backend/src/shelfsense/catalogue/`
+
+| Module | Responsibility |
+| --- | --- |
+| `barcodes.py` | GTIN-8/12/13/14 check digits, Indian and in-store prefixes |
+| `units.py` | Parse sizes like "4 x 70 g" into base units (g, ml, pcs) |
+| `models.py` | `Product` record and normalised keys for duplicate detection |
+| `io.py` | Load, validate, deduplicate and save catalogue CSVs |
+| `search.py` | Fuzzy search from OCR text to catalogue products |
+| `off_import.py` | Stream the Open Food Facts dump and keep Indian products |
