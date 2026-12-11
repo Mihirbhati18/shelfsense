@@ -6,7 +6,8 @@ functions here clean them up the same way for any detector:
 
 - non-maximum suppression removes duplicate boxes on one packet
 - size and shape filters drop specks and slivers
-- container removal drops a box drawn around a whole row of packets
+- nesting resolution keeps a packet and drops boxes on its parts (logo,
+  picture), but drops a box drawn around a whole row of packets
 """
 
 from __future__ import annotations
@@ -93,20 +94,32 @@ def filter_boxes(
     return kept
 
 
-def remove_containers(boxes: list[Box], min_children: int = 2, cover: float = 0.8) -> list[Box]:
-    """Drop boxes that mostly contain two or more other boxes (a whole row)."""
-    result = []
+def resolve_nesting(boxes: list[Box], cover: float = 0.8, min_row: int = 2) -> list[Box]:
+    """Decide what nested boxes mean, using the detector's confidence.
+
+    - A box inside a box that scores at least as high is a *part* (the logo
+      on a packet): drop the part, keep the packet.
+    - A box holding ``min_row`` or more boxes that each score at least as high
+      is a *row* of packets: drop the row box, keep the packets.
+
+    Measured on shelf composites of real photos: the earlier rule (drop any box
+    containing two others) deleted whole packets and kept their parts
+    (decision D-013).
+    """
+    kept = []
     for box in boxes:
-        children = sum(1 for other in boxes if other is not box and overlap_of(other, box) >= cover)
-        if children < min_children:
-            result.append(box)
-    return result
+        others = [o for o in boxes if o is not box and o.score >= box.score]
+        inside_parent = any(overlap_of(box, o) >= cover for o in others)
+        holds_row = sum(overlap_of(o, box) >= cover for o in others) >= min_row
+        if not inside_parent and not holds_row:
+            kept.append(box)
+    return kept
 
 
 def clean(boxes: list[Box], image_shape: tuple[int, ...], nms_threshold: float = 0.5) -> list[Box]:
     """Standard clean-up applied to every detector's raw output."""
     boxes = filter_boxes(boxes, image_shape)
-    boxes = remove_containers(boxes)
+    boxes = resolve_nesting(boxes)
     boxes = nms(boxes, nms_threshold)
     return sorted(boxes, key=lambda b: (round(b.y1 / 50), b.x1))  # reading order
 

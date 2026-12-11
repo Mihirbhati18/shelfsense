@@ -9,7 +9,7 @@ from shelfsense.recognition.detection import (
     iou,
     nms,
     overlap_of,
-    remove_containers,
+    resolve_nesting,
 )
 
 SHAPE = (1000, 1000, 3)
@@ -48,10 +48,24 @@ def test_filter_drops_specks_giants_and_slivers():
     assert filter_boxes(boxes, SHAPE) == [Box(100, 100, 250, 400)]
 
 
-def test_remove_containers_drops_row_box():
-    packets = [Box(0, 0, 100, 200), Box(110, 0, 210, 200), Box(220, 0, 320, 200)]
-    row = Box(0, 0, 330, 210)
-    assert remove_containers([*packets, row]) == packets
+def test_row_box_is_dropped_when_packets_score_as_high():
+    packets = [Box(0, 0, 100, 200, 0.6), Box(110, 0, 210, 200, 0.6), Box(220, 0, 320, 200, 0.7)]
+    row = Box(0, 0, 330, 210, 0.5)
+    assert resolve_nesting([*packets, row]) == packets
+
+
+def test_parts_are_dropped_and_packet_kept():
+    packet = Box(0, 0, 300, 400, 0.6)
+    logo = Box(20, 20, 120, 80, 0.3)
+    picture = Box(50, 150, 250, 350, 0.4)
+    assert resolve_nesting([packet, logo, picture]) == [packet]
+
+
+def test_confident_part_inside_weak_box_is_kept():
+    # The inner box is the real packet; the outer weak box is background.
+    outer = Box(0, 0, 300, 400, 0.2)
+    packet = Box(50, 50, 250, 350, 0.7)
+    assert resolve_nesting([outer, packet]) == [outer, packet]
 
 
 def test_clean_sorts_in_reading_order():
