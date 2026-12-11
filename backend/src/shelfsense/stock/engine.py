@@ -75,14 +75,20 @@ class StockModel:
 
     alpha: EWMA weight of the newest interval (0..1). Higher reacts faster to
     change (a festival week) but is noisier.
-    band: width of the stock range, in standard deviations of the rate.
+    band: half-width of the stock range in standard deviations (1.28 = an 80%
+    interval). The variance has three parts: uncertainty in the rate, day-to-day
+    randomness of sales (Poisson: variance = rate x days), and counting error.
+    count_error: typical counting error as a share of the count (hidden rows).
+    Calibrated on simulated shops to cover the true stock about 80% of the time
+    (decision D-016); to be re-checked on real shop data.
     stale_after_days: estimates older than this ask for a new count.
     """
 
     def __init__(
         self,
         alpha: float = 0.4,
-        band: float = 1.0,
+        band: float = 1.28,
+        count_error: float = 0.2,
         stale_after_days: float = 10.0,
         min_interval_days: float = 0.5,
     ):
@@ -90,6 +96,7 @@ class StockModel:
             raise ValueError("alpha must be in (0, 1]")
         self.alpha = alpha
         self.band = band
+        self.count_error = count_error
         self.stale_after_days = stale_after_days
         self.min_interval_days = min_interval_days
 
@@ -161,15 +168,18 @@ class StockModel:
         recorded = sum(e.quantity for e in events if e.kind is EventKind.SALE and e.at > last.at)
         base = last.quantity + inflow
 
+        count_var = (self.count_error * last.quantity) ** 2
         if rate is None:
-            expected = low = high = max(0.0, base - recorded)
+            expected = max(0.0, base - recorded)
+            spread = self.band * math.sqrt(count_var)
             days_left = None
         else:
-            spread = self.band * rate.std
             expected = max(0.0, base - max(recorded, rate.per_day * days))
-            low = max(0.0, base - max(recorded, (rate.per_day + spread) * days))
-            high = max(0.0, base - max(recorded, (rate.per_day - spread) * days))
+            variance = (rate.std * days) ** 2 + rate.per_day * days + count_var
+            spread = self.band * math.sqrt(variance)
             days_left = expected / rate.per_day if rate.per_day > 0 else None
+        low = max(0.0, expected - spread)
+        high = expected + spread
 
         return StockEstimate(
             expected=round(expected, 2),

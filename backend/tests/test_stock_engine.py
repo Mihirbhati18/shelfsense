@@ -36,7 +36,8 @@ def test_estimate_between_counts_and_days_left():
     est = model.estimate(events, day(7))
     assert est.expected == pytest.approx(28 - 7.2 * 2)
     assert est.days_left == pytest.approx(est.expected / 7.2, abs=0.01)
-    assert est.low == est.high == est.expected  # one interval: no spread yet
+    # Range: 1.28 x sqrt(rate var 0 + Poisson 7.2 x 2 + (20% of 28)^2) = 8.66 each side
+    assert (est.low, est.high) == pytest.approx((13.6 - 8.66, 13.6 + 8.66), abs=0.01)
     assert not est.stale
     assert est.days_since_count == 2
 
@@ -55,8 +56,9 @@ def test_ewma_weights_recent_weeks_more():
 
 def test_spread_widens_the_range():
     events = [count(100, 0), count(90, 5), count(60, 10)]  # 2/day then 6/day
-    est = StockModel(band=1.0).estimate(events, day(13))
-    assert est.low < est.expected < est.high
+    wide = StockModel(band=1.0).estimate(events, day(13))
+    narrow = StockModel(band=1.0, count_error=0.0).estimate(events, day(13))
+    assert wide.low < narrow.low < narrow.expected < narrow.high < wide.high
 
 
 def test_recorded_sales_are_a_lower_bound():
