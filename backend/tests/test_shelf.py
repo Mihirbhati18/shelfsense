@@ -98,3 +98,12 @@ def test_no_detections_and_empty_index(composite):
     report = no_refs.recognize(composite.image)
     assert report.items[0].level is Level.RED
     assert report.counts() == {}
+
+
+def test_wide_items_with_random_gaps_always_fit():
+    wide = np.full((100, 180, 3), 200, np.uint8)  # wider than tall, like a biscuit pack
+    for seed in range(20):
+        shelf = compose_shelf([(str(i), wide) for i in range(10)], np.random.default_rng(seed))
+        assert len(shelf.truth) == 10
+        w = shelf.image.shape[1]
+        assert all(box.x2 <= w for box, _ in shelf.truth)

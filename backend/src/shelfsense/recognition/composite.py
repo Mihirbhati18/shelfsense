@@ -33,30 +33,29 @@ def compose_shelf(
     """Lay products out in rows on a wooden-coloured shelf with plank lines."""
     rows = [products[i : i + per_row] for i in range(0, len(products), per_row)]
     row_h = item_height + 2 * gap
-    resized_rows = []
+    # Plan every item's size and x position first, then size the shelf to fit.
+    placed_rows = []
     for row in rows:
-        items = []
+        placed, x = [], gap
         for key, img in row:
             scale = item_height * rng.uniform(0.8, 1.0) / img.shape[0]
-            new_w = max(1, int(img.shape[1] * scale))
-            items.append((key, cv2.resize(img, (new_w, max(1, int(img.shape[0] * scale))))))
-        resized_rows.append(items)
-    width = max(sum(i.shape[1] + gap for _, i in r) + gap for r in resized_rows)
+            size = (max(1, int(img.shape[1] * scale)), max(1, int(img.shape[0] * scale)))
+            resized = cv2.resize(img, size)
+            placed.append((key, resized, x))
+            x += resized.shape[1] + gap + int(rng.integers(0, gap))
+        placed_rows.append(placed)
+    width = max(x + img.shape[1] for row in placed_rows for _, img, x in row) + gap
     shelf = np.zeros((row_h * len(rows), width, 3), np.uint8)
     shelf[:] = (int(rng.integers(40, 70)), int(rng.integers(80, 110)), int(rng.integers(120, 160)))
     truth: list[tuple[Box, str]] = []
-    for r, items in enumerate(resized_rows):
+    for r, placed in enumerate(placed_rows):
         base = (r + 1) * row_h - gap  # items stand on the plank
         cv2.rectangle(shelf, (0, base), (width, base + gap // 2), (30, 50, 80), -1)
-        x = gap
-        for key, img in items:
+        for key, img, x in placed:
             h, w = img.shape[:2]
             y = base - h
             shelf[y : y + h, x : x + w] = img
             truth.append((Box(x, y, x + w, y + h), key))
-            x += w + gap + int(rng.integers(0, gap))
-            if x >= width:
-                break
     return Composite(shelf, truth)
 
 
