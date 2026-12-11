@@ -64,3 +64,25 @@ class ClassicalEmbedder:
         if not images:
             return np.zeros((0, self.dim), dtype=np.float32)
         return l2_normalize(np.stack([self._one(img) for img in images]))
+
+
+class FusionEmbedder:
+    """Late feature fusion: weighted concatenation of two embedders.
+
+    Cosine similarity of the fused vector is a weighted blend of the two
+    similarities, so colour cues (classical) and learned cues (CLIP) can both
+    vote. ``weight`` is the share given to the first embedder.
+    """
+
+    def __init__(self, first: Embedder, second: Embedder, weight: float = 0.5):
+        if not 0.0 <= weight <= 1.0:
+            raise ValueError("weight must be between 0 and 1")
+        self.first, self.second, self.weight = first, second, weight
+        self.dim = first.dim + second.dim
+
+    def embed(self, images: list[np.ndarray]) -> np.ndarray:
+        if not images:
+            return np.zeros((0, self.dim), dtype=np.float32)
+        a = np.sqrt(self.weight) * self.first.embed(images)
+        b = np.sqrt(1.0 - self.weight) * self.second.embed(images)
+        return l2_normalize(np.hstack([a, b]))

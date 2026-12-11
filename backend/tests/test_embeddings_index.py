@@ -100,3 +100,18 @@ def test_save_and_load(tmp_path, index):
     assert [h.product_key for h in loaded.search(query)] == [
         h.product_key for h in index.search(query)
     ]
+
+
+def test_fusion_blends_similarities(embedder):
+    from shelfsense.recognition.embeddings import FusionEmbedder
+
+    fused = FusionEmbedder(embedder, embedder, weight=0.3)
+    images = [product_image("surf"), product_image("dettol")]
+    a, b = fused.embed(images)
+    single = embedder.embed(images)
+    assert fused.dim == 2 * embedder.dim
+    # Fusing an embedder with itself keeps the same similarity.
+    assert float(a @ b) == pytest.approx(float(single[0] @ single[1]), abs=1e-5)
+    assert fused.embed([]).shape == (0, fused.dim)
+    with pytest.raises(ValueError):
+        FusionEmbedder(embedder, embedder, weight=1.5)

@@ -51,13 +51,15 @@ def _import_off(args: argparse.Namespace) -> int:
 
 
 def _make_embedder(name: str):
+    from .recognition.embeddings import ClassicalEmbedder, FusionEmbedder
+
+    if name == "baseline":
+        return ClassicalEmbedder()
+    from .recognition.clip_embedder import ClipEmbedder  # needs the vision extra
+
     if name == "clip":
-        from .recognition.clip_embedder import ClipEmbedder
-
         return ClipEmbedder()
-    from .recognition.embeddings import ClassicalEmbedder
-
-    return ClassicalEmbedder()
+    return FusionEmbedder(ClassicalEmbedder(), ClipEmbedder(), weight=0.5)
 
 
 def _evaluate(args: argparse.Namespace) -> int:
@@ -97,7 +99,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     ev = commands.add_parser("evaluate", help="measure recognition accuracy on an image folder")
     ev.add_argument("dataset", help="folder with one sub-folder of images per product")
-    ev.add_argument("--embedder", nargs="+", choices=["baseline", "clip"], default=["baseline"])
+    ev.add_argument(
+        "--embedder", nargs="+", choices=["baseline", "clip", "fusion"], default=["baseline"]
+    )
     ev.add_argument("--refs", type=int, default=1, help="reference images per product")
     ev.add_argument("--augmented", type=int, default=3, help="views when no spare image exists")
     ev.add_argument("--keypoints", choices=["orb", "sift"], default="orb")
