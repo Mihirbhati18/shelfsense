@@ -34,6 +34,15 @@ Reorder alerts fire when days of stock left is at most the distributor's deliver
 
 ## Built so far
 
+### Stock and reordering (phase 5)
+
+| Module | Responsibility |
+| --- | --- |
+| `stock/engine.py` | Events (count, stock in, sale); EWMA sales rate from counts, restock-rhythm fallback; estimate with calibrated range; anomaly flags |
+| `stock/reorder.py` | Order lines by lead time, safety and cover days, pack rounding, priority; grouping by distributor; WhatsApp text; not-moving items |
+| `stock/simulate.py` | Shop simulation comparing reorder strategies |
+| `api/stock_routes.py` | Distributors, product settings, stock events, scan to counts, `/stock`, `/reorder` |
+
 ### API and database (phase 4)
 
 `backend/src/shelfsense/api/`

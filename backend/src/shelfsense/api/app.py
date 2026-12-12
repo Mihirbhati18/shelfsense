@@ -69,6 +69,7 @@ from .services import (
     load_vision,
     product_out,
 )
+from .stock_routes import register_stock_routes
 
 log = logging.getLogger("shelfsense.api")
 PROMOTE_AFTER = 3
@@ -438,4 +439,5 @@ def create_app(
             add_reference(session, shop_id, product, piece, RefStatus.PENDING, "scan")
         return next(i for i in scan_out(scan, session).items if i.id == item_id)
 
+    register_stock_routes(app, get_session, get_shop, get_product)
     return app

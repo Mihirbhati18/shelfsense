@@ -5,7 +5,7 @@
 [![CI](https://github.com/Mihirbhati18/shelfsense/actions/workflows/ci.yml/badge.svg)](https://github.com/Mihirbhati18/shelfsense/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> Status: **phase 4 of 7**: REST API and database on top of shelf recognition. The phone app and stock estimation come next. Everything under "Built" works today; everything under "Planned" does not exist yet.
+> Status: **phase 5 of 7**: shelf recognition, REST API, database, and stock estimation with a daily reorder list. The phone app comes next. Everything under "Built" works today; everything under "Planned" does not exist yet.
 
 ## Who it is for
 
@@ -29,6 +29,7 @@ shelf photo
 
 ### Built
 
+- **Stock without billing**: stock estimated from counts and deliveries with an EWMA sales rate and a calibrated range; daily order list by lead time, pack size and priority, grouped by distributor, with a ready-to-send WhatsApp message; "not moving" items; flags for unrecorded deliveries
 - **REST API (FastAPI)**: shops, catalogue (search, CSV import, barcode lookup), teaching by barcode or choice, shelf scans, item confirmation that teaches the shop; request timing header on every response
 - **Database**: SQLAlchemy 2.0 models with Alembic migrations; SQLite locally, PostgreSQL (pgvector image) verified in CI; Docker image and compose stack
 - **Shelf detection** with OWLv2, an open-vocabulary detector: finds packets from text prompts with no training on shelf data, plus clean-up (non-maximum suppression, size and shape filters, nested-box resolution)
@@ -46,7 +47,6 @@ shelf photo
 - OCR on crops, and a vision-language model for products with no reference
 - pgvector similarity search for the shared reference library across shops
 - A mobile-first PWA with a smart camera
-- Stock estimation for shops without billing and a lead-time-aware reorder list
 - A small fast detector trained on OWLv2's detections (knowledge distillation) if speed requires it
 
 ## Tech stack
@@ -117,6 +117,18 @@ Shelf composites: 6 shelves, 10 packets each (60 packets), built by placing real
 
 How to read this: each true box is a whole photo tile, background included, while the detector boxes only the packet inside it, so strict IoU matching counts many good boxes as misses; packet-in-tile matching is the fairer measure and both are reported. Composites contain real packaging but not real shelf clutter, so real shelf photos will score lower. Of 15 auto-accepted packets, one was wrong.
 
+### Stock and reordering (simulated)
+
+Simulated shops, not real data: 5 runs x 30 products x 120 days, Poisson demand with weekend peaks and demand shifts in 40% of products, 2-day delivery, counts that miss 15% of hidden stock. Reproduce with `python scripts/simulate_stock.py`.
+
+| How the shop is run | Days out of stock | Lost sales | Stock held (days of demand) |
+| --- | --- | --- | --- |
+| **ShelfSense** (weekly count + daily order list) | **1.0%** | **0.6%** | 7.4 |
+| Reorder when the shelf is empty | 12.8% | 12.9% | 5.1 |
+| Fixed weekly order of the usual amount | 4.5% | 6.9% | 19.8 |
+
+The estimated range ("about 20-25 left") contains the true stock 82% of the time; mean absolute error 7.7 units. Calibrated on simulated data (decision D-016); it needs re-checking with real shop data.
+
 ### Through the API
 
 Real models (OWLv2 + CLIP + SIFT) on the RTX 3050, SQLite: 32 products taught through `POST /shops/{id}/references`, then 3 composite shelves of 10 real-product photos scanned through `POST /shops/{id}/scans`.
@@ -148,7 +160,7 @@ The test set is small: one query is about 3 points.
 
 ## Tests
 
-163 tests, 98% line coverage. CI runs lint, format check and tests on SQLite, the API and migration tests again on PostgreSQL, and builds and smoke-tests the Docker image. Tests that need PyTorch, model weights or the local photo set (CLIP, OWLv2) run on the development machine and are skipped in CI.
+192 tests, 98% line coverage. CI runs lint, format check and tests on SQLite, the API and migration tests again on PostgreSQL, and builds and smoke-tests the Docker image. Tests that need PyTorch, model weights or the local photo set (CLIP, OWLv2) run on the development machine and are skipped in CI.
 
 ```bash
 cd backend

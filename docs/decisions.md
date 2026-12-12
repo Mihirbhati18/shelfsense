@@ -2,6 +2,12 @@
 
 Each entry: the choice, the alternatives, and why. Newest first.
 
+## D-016: A calibrated stock range, and reorder by lead time
+
+- **Choice:** the stock range uses three sources of uncertainty: the sales rate (EWMA variance), day-to-day randomness of sales (Poisson: variance = rate x days) and counting error (20% of the count), at 1.28 standard deviations (an 80% interval). Order when days left <= lead time + safety days; quantity covers lead + safety + 7 days, rounded up to whole packs. Old counts or rates guessed from deliveries give "check" instead of "order".
+- **Alternatives:** a range from rate uncertainty only; reorder at a fixed stock level.
+- **Why:** measured on simulated shops, the first range contained the true stock only 29% of the time; adding sales randomness and counting error raised it to 82%. The planner reached 1.0% stockout days against 12.8% for reordering when empty and 4.5% for fixed weekly orders (which held 2.7x more stock). In a smaller run fixed weekly orders had slightly fewer stockouts by overstocking, so the claim is "similar service with far less stock", not "fewest stockouts". Parameters are tuned on simulation and must be re-checked with real shops.
+
 ## D-015: SQLite locally, PostgreSQL proven in CI; per-shop index in memory
 
 - **Choice:** SQLAlchemy models and Alembic migrations that run on both SQLite and PostgreSQL. Local development uses SQLite; CI runs the API and migration tests against a PostgreSQL (pgvector) service. Embeddings are stored as float32 bytes with model name and dimension; each shop's reference index is rebuilt in memory from the database and invalidated on change.
