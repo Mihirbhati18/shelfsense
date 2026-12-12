@@ -1,0 +1,54 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: 0 var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius);
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-decoration: none;
+  box-shadow: var(--shadow-small);
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+}
+
+/* Pressing pushes the button into its shadow, like a real key. */
+.button:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.sign {
+  background: var(--sign);
+  color: var(--ink);
+}
+
+.go {
+  background: var(--go);
+  color: var(--paper);
+}
+
+.plain {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.stop {
+  background: var(--paper);
+  color: var(--stop);
+  border-color: var(--stop);
+  box-shadow: 3px 3px 0 var(--stop);
+}
+
+.wide {
+  width: 100%;
+}

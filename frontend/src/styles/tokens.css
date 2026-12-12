@@ -1,0 +1,46 @@
+/*
+  ShelfSense design tokens: direction B, "Signboard" (docs/decisions.md D-017).
+  One loud language (neo-brutalist signboard) over flat colour; glass, the
+  order slip and clay are each kept to one place.
+*/
+:root {
+  /* Colour */
+  --sign: #ffcc00; /* signboard yellow: headers, primary actions */
+  --sign-soft: #fff4cc; /* tint for gentle prompts and empty states */
+  --ink: #000000; /* lettering, borders, hard shadows */
+  --paper: #ffffff;
+  --steel: #eceff2; /* quiet ground behind order slips */
+  --muted: #3f444c; /* secondary text: 10.6:1 on white */
+  --go: #0a7a3d; /* sure / send: 5.4:1 with white text */
+  --stop: #c2280e; /* retake / problems: 5.6:1 on white */
+  --carbon: #2b2f8f; /* order-slip ink */
+  --slip: #fff4f4; /* order-slip paper */
+
+  /* Type: Anek Devanagari covers Latin and Devanagari, with a width axis */
+  --font: 'Anek Devanagari Variable', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --text-s: 0.9375rem; /* 15px: secondary lines */
+  --text-m: 1.0625rem; /* 17px: body; never smaller for primary text */
+  --text-l: 1.3125rem; /* 21px: item titles */
+  --text-xl: 1.75rem; /* 28px: section heads */
+  --text-xxl: 2.75rem; /* 44px: screen heads */
+  --count: 4.75rem; /* 76px: the big signboard numbers */
+  --narrow: 75%; /* condensed width for heads and numbers */
+
+  /* Shape */
+  --border: 3px solid var(--ink);
+  --border-heavy: 4px solid var(--ink);
+  --shadow: 5px 5px 0 var(--ink);
+  --shadow-small: 3px 3px 0 var(--ink);
+  --radius: 4px;
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 28px;
+
+  --tap: 48px; /* smallest touch target */
+  --tabbar: 84px;
+}

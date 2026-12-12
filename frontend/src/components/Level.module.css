@@ -1,0 +1,27 @@
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px 10px;
+  border: 2px solid var(--ink);
+  font-size: var(--text-s);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.green {
+  background: var(--go);
+  color: var(--paper);
+}
+
+.yellow {
+  background: var(--sign);
+  color: var(--ink);
+}
+
+/* Dotted, like the blurry-packet outline on the review photo. */
+.red {
+  background: var(--paper);
+  color: var(--stop);
+  border: 2px dotted var(--stop);
+}

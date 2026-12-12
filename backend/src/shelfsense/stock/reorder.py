@@ -60,14 +60,22 @@ def plan_line(product_key: str, estimate: StockEstimate, policy: Policy) -> Orde
     packs = max(1, math.ceil(needed / policy.pack_size))
     uncertain = estimate.stale or rate.source != "counts"
     if uncertain:
+        left = (
+            "May have run out"
+            if estimate.expected < 1
+            else f"Probably about {estimate.expected:.0f} left"
+        )
         reason = (
-            f"may be low (about {estimate.expected:g} left) - last count "
-            f"{estimate.days_since_count:g} days ago; take a quick photo"
+            f"{left}. Last counted {estimate.days_since_count:.0f} days ago, "
+            "so a quick photo will confirm."
             if estimate.stale
-            else f"about {estimate.expected:g} left; rate guessed from deliveries"
+            else f"{left}. Sales speed is guessed from deliveries so far."
         )
     else:
-        reason = f"about {estimate.expected:g} left, sells {rate.per_day:.1f}/day"
+        left = (
+            "May have run out" if estimate.expected < 1 else f"About {estimate.expected:.0f} left"
+        )
+        reason = f"{left}, selling about {rate.per_day:.1f} a day."
     return OrderLine(
         product_key=product_key,
         urgency=Urgency.CHECK if uncertain else Urgency.ORDER,

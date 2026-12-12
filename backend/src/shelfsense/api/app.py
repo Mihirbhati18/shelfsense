@@ -24,6 +24,8 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -89,6 +91,13 @@ def create_app(
     state: dict[str, object] = {}
 
     app = FastAPI(title="ShelfSense API", version=__version__)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(settings.cors_origins),
+        allow_methods=["GET", "POST", "PUT"],
+        allow_headers=["Content-Type"],
+        expose_headers=["X-Process-Time-Ms"],
+    )
 
     # ------------------------------------------------------------ plumbing
 
@@ -414,6 +423,15 @@ def create_app(
     @app.get("/shops/{shop_id}/scans/{scan_id}", response_model=ScanOut)
     def read_scan(shop_id: int, scan_id: int, session: Session = Depends(get_session)):
         return scan_out(get_scan(session, shop_id, scan_id), session)
+
+    @app.get("/shops/{shop_id}/scans/{scan_id}/image", response_class=FileResponse)
+    def scan_image(shop_id: int, scan_id: int, session: Session = Depends(get_session)):
+        """The shelf photo of a scan, so the review screen survives a reload."""
+        scan = get_scan(session, shop_id, scan_id)
+        path = (settings.media_dir / scan.image_path).resolve()
+        if not scan.image_path or not path.is_file():
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "photo not found")
+        return FileResponse(path, media_type="image/jpeg")
 
     @app.post(
         "/shops/{shop_id}/scans/{scan_id}/items/{item_id}/confirm", response_model=ScanItemOut

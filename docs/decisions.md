@@ -2,6 +2,12 @@
 
 Each entry: the choice, the alternatives, and why. Newest first.
 
+## D-017: The phone app looks like a shop signboard
+
+- **Choice:** direction B, "Signboard": signboard yellow (#FFCC00), black and white, Anek Devanagari in condensed weights, big numbers. Neo-brutalism (thick borders, hard offset shadows) for actions, flat colour underneath, minimal rows for long lists. Glass only over the live camera, a carbon-copy order slip only on Orders, soft clay shapes only on empty screens. No neumorphism.
+- **Alternatives:** "Notebook" (ruled copy, ball-pen ink, handwriting), "Steel shelf" (quiet grey, photo-first). Seven named styles were judged on the same button and chip.
+- **Why:** the app is used in bright shops and sunlight, one-handed, on cheap phones. Thick borders and hard shadows keep every button obviously tappable in glare; the look comes from kirana signboards, so it does not read as a template. Neumorphism failed the contrast check (about 2.1:1 against a 4.5:1 minimum). Recognition levels differ by shape and wording as well as colour.
+
 ## D-016: A calibrated stock range, and reorder by lead time
 
 - **Choice:** the stock range uses three sources of uncertainty: the sales rate (EWMA variance), day-to-day randomness of sales (Poisson: variance = rate x days) and counting error (20% of the count), at 1.28 standard deviations (an 80% interval). Order when days left <= lead time + safety days; quantity covers lead + safety + 7 days, rounded up to whole packs. Old counts or rates guessed from deliveries give "check" instead of "order".

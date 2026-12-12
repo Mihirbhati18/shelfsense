@@ -15,6 +15,8 @@ class Settings:
     detector: str = "owl"  # owl | whole (treat the photo as one product)
     keypoints: str = "sift"  # sift | orb | none
     max_upload_mb: float = 10.0
+    # Web app addresses allowed to call the API from a browser (CORS).
+    cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://localhost:4173")
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -26,4 +28,11 @@ class Settings:
             detector=os.getenv("SHELFSENSE_DETECTOR", defaults.detector),
             keypoints=os.getenv("SHELFSENSE_KEYPOINTS", defaults.keypoints),
             max_upload_mb=float(os.getenv("SHELFSENSE_MAX_UPLOAD_MB", defaults.max_upload_mb)),
+            cors_origins=tuple(
+                o.strip()
+                for o in os.getenv(
+                    "SHELFSENSE_CORS_ORIGINS", ",".join(defaults.cors_origins)
+                ).split(",")
+                if o.strip()
+            ),
         )

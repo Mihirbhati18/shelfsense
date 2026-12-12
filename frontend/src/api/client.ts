@@ -1,0 +1,172 @@
+/** Typed client for the ShelfSense API (backend/src/shelfsense/api). */
+
+const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8000'
+const SHOP_KEY = 'shelfsense.shopId'
+
+export class ApiError extends Error {
+  status: number
+
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response
+  try {
+    response = await fetch(`${BASE}${path}`, init)
+  } catch {
+    throw new ApiError(0, 'Cannot reach the ShelfSense server.')
+  }
+  if (!response.ok) {
+    let detail = response.statusText
+    try {
+      const body = await response.json()
+      if (typeof body.detail === 'string') detail = body.detail
+    } catch {
+      /* not JSON: keep the status text */
+    }
+    throw new ApiError(response.status, detail)
+  }
+  return response.json() as Promise<T>
+}
+
+export interface Product {
+  id: number
+  barcode: string | null
+  brand: string
+  product: string
+  variant: string | null
+  size: string | null
+  display_name: string
+  pack_type: string
+  units_per_pack: number
+}
+
+export interface Shop {
+  id: number
+  name: string
+  created_at: string
+}
+
+export interface OrderLine {
+  product: Product
+  urgency: 'order' | 'check'
+  packs: number
+  units: number
+  days_left: number
+  reason: string
+}
+
+export interface DistributorOrder {
+  distributor: string
+  lines: OrderLine[]
+  message: string
+}
+
+export interface Reorder {
+  orders: DistributorOrder[]
+  not_moving: Product[]
+}
+
+export interface StockRow {
+  product: Product
+  expected: number | null
+  low: number | null
+  high: number | null
+  per_day: number | null
+  rate_source: string | null
+  days_left: number | null
+  last_count: number | null
+  days_since_count: number | null
+  stale: boolean
+  anomalies: string[]
+}
+
+export type LevelName = 'green' | 'yellow' | 'red'
+
+export interface ScanItem {
+  id: number
+  box: { x1: number; y1: number; x2: number; y2: number }
+  level: LevelName
+  product: Product | null
+  similarity: number
+  options: Product[]
+  reasons: string[]
+  confirmed_product_id: number | null
+}
+
+export interface Scan {
+  id: number
+  shop_id: number
+  width: number
+  height: number
+  duration_ms: number
+  created_at: string
+  items: ScanItem[]
+  counts: Record<string, number>
+  levels: Partial<Record<LevelName, number>>
+}
+
+export interface StockEvent {
+  id: number
+  product_id: number
+  kind: string
+  quantity: number
+  at: string
+  source: string
+}
+
+export const shopStore = {
+  get(): number | null {
+    const raw = localStorage.getItem(SHOP_KEY)
+    return raw ? Number(raw) : null
+  },
+  set(id: number) {
+    localStorage.setItem(SHOP_KEY, String(id))
+  },
+}
+
+export const api = {
+  createShop: (name: string) =>
+    request<Shop>('/shops', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+    }),
+  getShop: (id: number) => request<Shop>(`/shops/${id}`),
+  getReorder: (shopId: number) => request<Reorder>(`/shops/${shopId}/reorder`),
+  getStock: (shopId: number) => request<StockRow[]>(`/shops/${shopId}/stock`),
+  recordDelivery: (shopId: number, productId: number, units: number) =>
+    request<StockEvent>(`/shops/${shopId}/stock/events`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product_id: productId, kind: 'stock_in', quantity: units }),
+    }),
+  createScan: (shopId: number, photo: Blob) => {
+    const form = new FormData()
+    form.append('image', photo, 'shelf.jpg')
+    return request<Scan>(`/shops/${shopId}/scans`, { method: 'POST', body: form })
+  },
+  getScan: (shopId: number, scanId: number) => request<Scan>(`/shops/${shopId}/scans/${scanId}`),
+  scanImageUrl: (shopId: number, scanId: number) =>
+    `${BASE}/shops/${shopId}/scans/${scanId}/image`,
+  confirmItem: (shopId: number, scanId: number, itemId: number, productId: number) =>
+    request<ScanItem>(`/shops/${shopId}/scans/${scanId}/items/${itemId}/confirm`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product_id: productId }),
+    }),
+  saveCounts: (shopId: number, scanId: number, hidden: Record<number, number>) =>
+    request<StockEvent[]>(`/shops/${shopId}/scans/${scanId}/counts`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hidden }),
+    }),
+}
+
+/** A WhatsApp link that opens the chat picker with the order text filled in. */
+export function whatsappLink(message: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(message)}`
+}
