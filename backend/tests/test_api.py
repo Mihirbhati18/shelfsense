@@ -149,3 +149,13 @@ def test_scan_with_no_references_is_all_red(client, catalogue, shop):
     scan = r.json()
     assert scan["levels"] == {"red": 1}
     assert scan["counts"] == {}
+
+
+def test_cors_allows_only_the_web_app(client):
+    allowed = client.options(
+        "/health",
+        headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "GET"},
+    )
+    assert allowed.headers["access-control-allow-origin"] == "http://localhost:5173"
+    other = client.get("/health", headers={"Origin": "https://evil.example"})
+    assert "access-control-allow-origin" not in other.headers

@@ -24,6 +24,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile, status
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -89,6 +90,13 @@ def create_app(
     state: dict[str, object] = {}
 
     app = FastAPI(title="ShelfSense API", version=__version__)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(settings.cors_origins),
+        allow_methods=["GET", "POST", "PUT"],
+        allow_headers=["Content-Type"],
+        expose_headers=["X-Process-Time-Ms"],
+    )
 
     # ------------------------------------------------------------ plumbing
 
