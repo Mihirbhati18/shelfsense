@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .decision import Level, Signals, Thresholds, decide
+from .decision import Level, Signals, Thresholds, _unique, decide
 from .detection import Box, Detector, crop
 from .embeddings import Embedder
 from .index import ReferenceIndex
@@ -52,6 +52,7 @@ class ShelfRecognizer:
         verifier: KeypointVerifier | None = None,
         thresholds: Thresholds | None = None,
         rerank_top: int = 5,
+        max_options: int = 3,
     ):
         self.detector = detector
         self.embedder = embedder
@@ -60,6 +61,7 @@ class ShelfRecognizer:
         self.verifier = verifier
         self.thresholds = thresholds or Thresholds()
         self.rerank_top = rerank_top
+        self.max_options = max_options
 
     def recognize(self, image: np.ndarray) -> ShelfReport:
         boxes = self.detector.detect(image)
@@ -92,13 +94,17 @@ class ShelfRecognizer:
                 ),
                 self.thresholds,
             )
+            options = verdict.options
+            if verdict.level is Level.YELLOW:
+                # A question needs real choices: add the next closest products.
+                options = _unique([*options, *(h.product_key for h in hits)])[: self.max_options]
             report.items.append(
                 ShelfItem(
                     box,
                     verdict.product_key,
                     verdict.level,
                     round(top.similarity, 3),
-                    verdict.options,
+                    options,
                     verdict.reasons,
                 )
             )

@@ -121,3 +121,13 @@ def test_packet_in_tile_matching():
     assert (inside.recall, inside.precision) == (1.0, 1 / 3)
     with pytest.raises(ValueError):
         score_detection([tile], [packet], mode="area")
+
+
+def test_questions_offer_real_choices(composite, recognizer_factory):
+    report = recognizer_factory([b for b, _ in composite.truth], False).recognize(composite.image)
+    questions = [i for i in report.items if i.level is Level.YELLOW]
+    assert questions
+    for item in questions:
+        assert item.options[0] == item.product_key  # the best guess comes first
+        assert 2 <= len(item.options) <= 3
+        assert len(set(item.options)) == len(item.options)
