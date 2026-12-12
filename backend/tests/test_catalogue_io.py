@@ -94,3 +94,10 @@ def test_save_and_reload_round_trip(tmp_path, sample_products):
     report = load_catalogue(path)
     assert report.ok
     assert [p.key for p in report.products] == [p.key for p in sample_products]
+
+
+def test_display_name_does_not_repeat_the_brand():
+    assert Product(brand="Parle", product="Parle-G Biscuits", size="70 g").display_name == (
+        "Parle-G Biscuits 70 g"
+    )
+    assert Product(brand="Amul", product="Butter", size="100 g").display_name == "Amul Butter 100 g"

@@ -49,8 +49,8 @@ def test_size_separates_look_alike_variants(index):
 def test_no_size_returns_all_sizes_as_suggestions(index):
     names = [m.product.display_name for m in index.search("Parle G biscuits")[:2]]
     assert set(names) == {
-        "Parle Parle-G Biscuits Original 70 g",
-        "Parle Parle-G Biscuits Original 250 g",
+        "Parle-G Biscuits Original 70 g",
+        "Parle-G Biscuits Original 250 g",
     }
 
 

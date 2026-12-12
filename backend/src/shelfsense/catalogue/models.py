@@ -90,7 +90,9 @@ class Product(BaseModel):
 
     @property
     def display_name(self) -> str:
-        parts = [self.brand, self.product]
+        # "Parle" + "Parle-G Biscuits" reads "Parle-G Biscuits", not "Parle Parle-G Biscuits".
+        repeats_brand = normalize_text(self.product).startswith(normalize_text(self.brand))
+        parts = [self.product] if repeats_brand else [self.brand, self.product]
         if self.variant:
             parts.append(self.variant)
         quantity = self.quantity

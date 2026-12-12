@@ -113,3 +113,12 @@ def test_whatsapp_message_lists_only_orders():
 def test_longer_lead_time_orders_earlier(lead):
     line = plan_line("maggi", est(15, 6), Policy(lead_days=lead, safety_days=1))
     assert (line is not None) == (lead + 1 >= 15 / 6)
+
+
+def test_reasons_are_plain_sentences():
+    stale = plan_line("x", est(0.4, 1, stale=True, since=14), Policy())
+    assert (
+        stale.reason == "May have run out. Last counted 14 days ago, so a quick photo will confirm."
+    )
+    sure = plan_line("x", est(5, 3), Policy())
+    assert sure.reason == "About 5 left, selling about 3.0 a day."
