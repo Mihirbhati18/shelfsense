@@ -131,7 +131,7 @@ describe('Review', () => {
     const pickCall = calls.find((c) => c.url.includes('/items/3/confirm'))
     expect(JSON.parse(pickCall!.body!)).toEqual({ product_id: 1 })
 
-    expect(screen.getByRole('region', { name: 'Not recognised' })).toHaveTextContent('1')
+    expect(screen.getByRole('region', { name: 'Not taught yet' })).toHaveTextContent('1')
     expect(screen.getByRole('link', { name: 'Retake' })).toHaveAttribute('href', '/scan')
 
     const hidden = screen.getByRole('region', { name: 'Packets the photo cannot see' })
@@ -154,6 +154,45 @@ describe('Review', () => {
     await userEvent.click(within(pick).getByRole('button', { name: 'None of these' }))
     expect(screen.queryByRole('region', { name: 'Pick the right one' })).not.toBeInTheDocument()
     expect(within(hidden).queryByText(/Maggi/)).not.toBeInTheDocument()
+  })
+
+  it('asks about a not-taught item with a guess, and counts it only after Yes', async () => {
+    const guessed: Scan = {
+      ...scan,
+      items: [item(1, 'green', surf), item(5, 'red', null, [maggi70]), item(6, 'red', null, [maggi140])],
+    }
+    const calls: string[] = []
+    openReview(
+      vi.fn((url: string) => {
+        calls.push(url)
+        return url.endsWith('/scans/42') ? json(guessed) : json({})
+      }),
+    )
+    const red = await screen.findByRole('region', { name: 'Not taught yet' })
+    const hidden = screen.getByRole('region', { name: 'Packets the photo cannot see' })
+    expect(within(hidden).queryByText(/Maggi/)).not.toBeInTheDocument() // red is never counted as a guess
+    expect(within(red).getByText(/Is it Maggi Masala 70\sg\?/)).toBeInTheDocument()
+
+    const [yes] = within(red).getAllByRole('button', { name: 'Yes' })
+    await userEvent.click(yes)
+    expect(calls.some((u) => u.includes('/items/5/confirm'))).toBe(true)
+    expect(within(hidden).getByText(/^Maggi Masala 70\sg$/)).toBeInTheDocument()
+
+    await userEvent.click(within(red).getByRole('button', { name: 'No' }))
+    expect(within(red).queryByText(/Is it/)).not.toBeInTheDocument()
+    expect(within(hidden).queryByText(/140/)).not.toBeInTheDocument()
+  })
+
+  it('asks about three not-taught items at a time', async () => {
+    const many: Scan = {
+      ...scan,
+      items: [1, 2, 3, 4, 5].map((n) => item(n, 'red', null, [maggi70])),
+    }
+    openReview(vi.fn(() => json(many)))
+    const red = await screen.findByRole('region', { name: 'Not taught yet' })
+    expect(within(red).getAllByText(/Is it/)).toHaveLength(3)
+    await userEvent.click(within(red).getByRole('button', { name: 'Ask about 2 more' }))
+    expect(within(red).getAllByText(/Is it/)).toHaveLength(5)
   })
 
   it('reports a failed confirm without losing the screen', async () => {

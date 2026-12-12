@@ -114,10 +114,25 @@ def test_nothing_recognised_is_red():
     assert verdict.product_key is None
 
 
-def test_medium_picture_alone_is_yellow():
+def test_medium_picture_alone_is_not_taught_yet():
+    # Real shelves: untaught products land here, so it is red, not a guess.
     verdict = decide(Signals(image_key="surf", image_similarity=0.7, reference_status=TRUSTED))
+    assert verdict.level is Level.RED
+    assert verdict.product_key is None
+    assert verdict.options == ["surf"]  # kept for the teach screen
+    assert verdict.reasons == ["not taught yet: weak picture match only"]
+
+
+def test_strong_picture_alone_still_asks():
+    verdict = decide(Signals(image_key="surf", image_similarity=0.9, reference_status=TRUSTED))
     assert verdict.level is Level.YELLOW
-    assert verdict.reasons == ["weak picture match"]
+    assert verdict.reasons == ["picture"]
+
+
+def test_medium_picture_with_matching_print_still_asks():
+    verdict = decide(Signals(image_key="surf", image_similarity=0.7, keypoint_key="surf"))
+    assert verdict.level is Level.YELLOW
+    assert verdict.reasons == ["keypoints"]
 
 
 def test_custom_thresholds():
@@ -131,3 +146,11 @@ def test_weak_picture_with_clear_keypoints_is_a_suggestion():
     assert verdict.level is Level.YELLOW
     assert verdict.product_key == "dettol"
     assert verdict.reasons == ["matched by exact print"]
+
+
+def test_shared_print_without_a_clear_variant_still_asks():
+    # Maggi 70 g and 140 g share one design: known product, size unclear.
+    verdict = decide(Signals(image_key="maggi-70", image_similarity=0.7, print_seen=True))
+    assert verdict.level is Level.YELLOW
+    assert verdict.product_key == "maggi-70"
+    assert verdict.reasons == ["print matches; size or variant unclear"]

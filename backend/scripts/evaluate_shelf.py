@@ -88,6 +88,9 @@ def main() -> None:
             correct = item.product_key == shelf.truth[ti][1]
             totals["correct"] += correct
             levels[(item.level.value, correct)] += 1
+            # Red items keep their best guess as a one-tap "Is it ...?".
+            right_guess = bool(item.options) and item.options[0] == shelf.truth[ti][1]
+            totals["red_right_guess"] += item.level.value == "red" and right_guess
 
         if args.save:
             vis = shelf.image.copy()
@@ -111,6 +114,9 @@ def main() -> None:
         print(f"detection ({name}) recall {hits / truth:.1%}, precision {hits / detected:.1%}")
     print(f"recognised correctly (of all packets) {totals['correct'] / truth:.1%}")
     print(f"recognised correctly (of detected) {totals['correct'] / max(found, 1):.1%}")
+    offered = totals["correct"] + totals["red_right_guess"]
+    print(f"red, but the right guess offered as 'Is it ...?' {totals['red_right_guess']}")
+    print(f"right product named or offered first (of all packets) {offered / truth:.1%}")
     for (level, correct), n in sorted(levels.items()):
         print(f"  {level:6} {'correct' if correct else 'wrong  '} {n}")
     print(f"time per shelf {np.mean(times):.2f} s (mean), {max(times):.2f} s (max)")

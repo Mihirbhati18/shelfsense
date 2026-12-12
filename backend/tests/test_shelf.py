@@ -124,10 +124,18 @@ def test_packet_in_tile_matching():
 
 
 def test_questions_offer_real_choices(composite, recognizer_factory):
-    report = recognizer_factory([b for b, _ in composite.truth], False).recognize(composite.image)
+    report = recognizer_factory([b for b, _ in composite.truth]).recognize(composite.image)
     questions = [i for i in report.items if i.level is Level.YELLOW]
     assert questions
     for item in questions:
         assert item.options[0] == item.product_key  # the best guess comes first
         assert 2 <= len(item.options) <= 3
         assert len(set(item.options)) == len(item.options)
+
+
+def test_without_keypoints_weak_matches_are_not_guessed(composite, recognizer_factory):
+    report = recognizer_factory([b for b, _ in composite.truth], False).recognize(composite.image)
+    for item in report.items:
+        if item.level is Level.RED:
+            assert item.product_key is None
+            assert len(item.options) <= 1  # the guess, kept for teaching
