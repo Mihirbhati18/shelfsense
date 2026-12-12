@@ -9,6 +9,9 @@ import { EmptyState, ScreenHeader } from '../components/Surfaces'
 import { keepUnits } from '../format'
 import styles from './Review.module.css'
 
+// A new shop's first photo can be mostly untaught: ask about a few, not all.
+const RED_SHOWN = 3
+
 type Load = { state: 'loading' } | { state: 'error' } | { state: 'ready'; scan: Scan }
 
 /** The product an item now stands for: the shopkeeper's pick, else a sure or likely guess. */
@@ -47,6 +50,7 @@ export function Review() {
   const [picks, setPicks] = useState<Record<number, Product>>({})
   // Items the shopkeeper said are none of the suggestions: left out of the count.
   const [skipped, setSkipped] = useState<Set<number>>(new Set())
+  const [allRed, setAllRed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [hidden, setHidden] = useState<Record<number, number>>({})
   const [saved, setSaved] = useState(false)
@@ -133,6 +137,8 @@ export function Review() {
 
   const greenLeft = groups.green.filter((i) => !picks[i.id] && i.product)
   const yellowLeft = groups.yellow.filter((i) => !picks[i.id] && !skipped.has(i.id))
+  // Not-taught items with a best guess get a one-tap question.
+  const redLeft = groups.red.filter((i) => i.options.length > 0 && !picks[i.id] && !skipped.has(i.id))
   const total = scan.items.length
 
   return (
@@ -241,15 +247,54 @@ export function Review() {
       )}
 
       {groups.red.length > 0 && (
-        <section className={styles.retake} aria-label="Not recognised">
-          <span className={`${styles.count} ${styles.countStop}`}>{groups.red.length}</span>
-          <div className={styles.grow}>
-            <h2 className={styles.stripTitle}>Not recognised</h2>
-            <p className={styles.names}>Too blurry, or a product this shop has not taught yet.</p>
+        <section className={styles.retake} aria-label="Not taught yet">
+          <div className={styles.retakeHead}>
+            <span className={`${styles.count} ${styles.countStop}`}>{groups.red.length}</span>
+            <div className={styles.grow}>
+              <h2 className={styles.stripTitle}>Not taught yet</h2>
+              <p className={styles.names}>
+                Products this shop has not taught, or a blurry photo. They are not counted until
+                you say what they are.
+              </p>
+            </div>
+            <Link to="/scan" className={styles.retakeLink}>
+              Retake
+            </Link>
           </div>
-          <Link to="/scan" className={styles.retakeLink}>
-            Retake
-          </Link>
+          {(allRed ? redLeft : redLeft.slice(0, RED_SHOWN)).map((item) => {
+            const guess = item.options[0]
+            return (
+              <div key={item.id} className={styles.question}>
+                <Crop photo={photo} scan={scan} item={item} />
+                <div className={styles.choices}>
+                  <p className={styles.guess}>Is it {keepUnits(guess.display_name)}?</p>
+                  <div className={styles.yesNo}>
+                    <button
+                      type="button"
+                      className={styles.choice}
+                      disabled={busy}
+                      onClick={() => run(() => confirm(item, guess))}
+                    >
+                      Yes
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.choice}
+                      disabled={busy}
+                      onClick={() => setSkipped((current) => new Set(current).add(item.id))}
+                    >
+                      No
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+          {!allRed && redLeft.length > RED_SHOWN && (
+            <button type="button" className={styles.more} onClick={() => setAllRed(true)}>
+              Ask about {redLeft.length - RED_SHOWN} more
+            </button>
+          )}
         </section>
       )}
 
