@@ -77,20 +77,23 @@ class ShelfRecognizer:
                 report.items.append(ShelfItem(box, None, Level.RED, 0.0, [], ["no references"]))
                 continue
             top = hits[0]
-            keypoint_key = None
+            keypoint_key, print_seen = None, False
             if self.verifier is not None:
                 candidates = {
                     h.product_key: self.reference_images[h.product_key]
                     for h in hits
                     if h.product_key in self.reference_images
                 }
-                keypoint_key = self.verifier.best_match(piece, candidates).key
+                match = self.verifier.best_match(piece, candidates)
+                keypoint_key = match.key
+                print_seen = match.inliers >= self.verifier.min_inliers
             verdict = decide(
                 Signals(
                     image_key=top.product_key,
                     image_similarity=top.similarity,
                     reference_status=top.status,
                     keypoint_key=keypoint_key,
+                    print_seen=print_seen,
                 ),
                 self.thresholds,
             )

@@ -2,6 +2,12 @@
 
 Each entry: the choice, the alternatives, and why. Newest first.
 
+## D-018: Say "not taught yet" instead of guessing
+
+- **Choice:** a packet that only has a middling picture match (no exact-print match, no label text, picture below the "high" threshold) is red, "not taught yet", with the best guess kept as a one-tap "Is it ...?". If the print clearly matches a taught product but no size or variant wins (Maggi 70 g and 140 g share one design), it stays yellow. Red packets are never counted until the shopkeeper says what they are.
+- **Alternatives:** keep every middling match as a yellow "pick one" question (the old rule); raise the picture threshold so fewer guesses pass.
+- **Why:** on two real shelf photos found online, one packet per brand was taught and the rest of the shelf recognised. Under the old rule every untaught product (Valvo, Carbolic, Natro and so on) got a confident-looking wrong suggestion, which in a new shop would be most of the shelf. With this rule, 27 boxes on the first photo went from a wrong guess to red, none of them a taught product, and 4 untaught boxes still get a wrong guess. A plain threshold could not do this: picture similarities of untaught products (0.69 to 0.87) overlap those of correct matches. On composite shelves, where every product is taught, packets named correctly fell from 75.0% to 61.7%, but the right product is still named or offered first for 75.0%; the difference is that 8 of them now say so honestly and are not counted as a guess.
+
 ## D-017: The phone app looks like a shop signboard
 
 - **Choice:** direction B, "Signboard": signboard yellow (#FFCC00), black and white, Anek Devanagari in condensed weights, big numbers. Neo-brutalism (thick borders, hard offset shadows) for actions, flat colour underneath, minimal rows for long lists. Glass only over the live camera, a carbon-copy order slip only on Orders, soft clay shapes only on empty screens. No neumorphism.
