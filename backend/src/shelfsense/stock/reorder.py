@@ -72,7 +72,10 @@ def plan_line(product_key: str, estimate: StockEstimate, policy: Policy) -> Orde
             else f"{left}. Sales speed is guessed from deliveries so far."
         )
     else:
-        reason = f"About {estimate.expected:.0f} left, selling about {rate.per_day:.1f} a day."
+        left = (
+            "May have run out" if estimate.expected < 1 else f"About {estimate.expected:.0f} left"
+        )
+        reason = f"{left}, selling about {rate.per_day:.1f} a day."
     return OrderLine(
         product_key=product_key,
         urgency=Urgency.CHECK if uncertain else Urgency.ORDER,

@@ -122,3 +122,5 @@ def test_reasons_are_plain_sentences():
     )
     sure = plan_line("x", est(5, 3), Policy())
     assert sure.reason == "About 5 left, selling about 3.0 a day."
+    empty = plan_line("x", est(0.3, 3), Policy())
+    assert empty.reason == "May have run out, selling about 3.0 a day."
