@@ -1,0 +1,155 @@
+.page {
+  min-height: 100%;
+  background: var(--steel);
+}
+
+.status {
+  padding: var(--space-5) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  color: var(--muted);
+}
+
+.done {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4) var(--space-4) 0;
+  font-weight: 800;
+  color: var(--go);
+}
+
+.slips {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-3) var(--space-6);
+}
+
+.slipHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 2px dashed var(--carbon);
+}
+
+.distributor {
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-stretch: 85%;
+  line-height: 1.1;
+}
+
+.date {
+  font-size: var(--text-s);
+  font-weight: 700;
+}
+
+.lines {
+  list-style: none;
+  padding: 0;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid rgba(43, 47, 143, 0.35);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.25;
+}
+
+.name strong {
+  font-size: var(--text-m);
+}
+
+.reason,
+.pcs {
+  font-size: var(--text-s);
+}
+
+.pcs {
+  font-weight: 700;
+}
+
+.error {
+  margin-top: var(--space-3);
+  color: var(--stop);
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  color: var(--ink);
+}
+
+.whatsapp,
+.linkButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 54px;
+  padding: 0 var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: 4px 4px 0 var(--ink);
+  font-size: 1.1875rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.whatsapp {
+  background: var(--go);
+  color: var(--paper);
+}
+
+.linkButton {
+  background: var(--sign);
+  color: var(--ink);
+}
+
+.whatsapp:active,
+.linkButton:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+.nothing {
+  font-weight: 700;
+  color: var(--carbon);
+}
+
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-weight: 700;
+}
+
+.confirmButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.hint {
+  font-size: var(--text-s);
+  color: var(--muted);
+  padding: 0 var(--space-1);
+}

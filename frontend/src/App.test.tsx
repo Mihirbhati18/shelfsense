@@ -159,10 +159,10 @@ describe('Stepper', () => {
   })
 })
 
-describe('screens not built yet', () => {
+describe('unknown pages', () => {
   it('say so and link back', () => {
-    renderAt('/stock')
-    expect(screen.getByRole('heading', { name: 'Coming in the next build' })).toBeInTheDocument()
+    renderAt('/no-such-screen')
+    expect(screen.getByRole('heading', { name: 'There is no screen here' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to Today' })).toHaveAttribute('href', '/')
   })
 })

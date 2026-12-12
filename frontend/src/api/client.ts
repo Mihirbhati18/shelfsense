@@ -70,6 +70,20 @@ export interface Reorder {
   not_moving: Product[]
 }
 
+export interface StockRow {
+  product: Product
+  expected: number | null
+  low: number | null
+  high: number | null
+  per_day: number | null
+  rate_source: string | null
+  days_left: number | null
+  last_count: number | null
+  days_since_count: number | null
+  stale: boolean
+  anomalies: string[]
+}
+
 export type LevelName = 'green' | 'yellow' | 'red'
 
 export interface ScanItem {
@@ -123,6 +137,13 @@ export const api = {
     }),
   getShop: (id: number) => request<Shop>(`/shops/${id}`),
   getReorder: (shopId: number) => request<Reorder>(`/shops/${shopId}/reorder`),
+  getStock: (shopId: number) => request<StockRow[]>(`/shops/${shopId}/stock`),
+  recordDelivery: (shopId: number, productId: number, units: number) =>
+    request<StockEvent>(`/shops/${shopId}/stock/events`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product_id: productId, kind: 'stock_in', quantity: units }),
+    }),
   createScan: (shopId: number, photo: Blob) => {
     const form = new FormData()
     form.append('image', photo, 'shelf.jpg')
