@@ -70,6 +70,40 @@ export interface Reorder {
   not_moving: Product[]
 }
 
+export type LevelName = 'green' | 'yellow' | 'red'
+
+export interface ScanItem {
+  id: number
+  box: { x1: number; y1: number; x2: number; y2: number }
+  level: LevelName
+  product: Product | null
+  similarity: number
+  options: Product[]
+  reasons: string[]
+  confirmed_product_id: number | null
+}
+
+export interface Scan {
+  id: number
+  shop_id: number
+  width: number
+  height: number
+  duration_ms: number
+  created_at: string
+  items: ScanItem[]
+  counts: Record<string, number>
+  levels: Partial<Record<LevelName, number>>
+}
+
+export interface StockEvent {
+  id: number
+  product_id: number
+  kind: string
+  quantity: number
+  at: string
+  source: string
+}
+
 export const shopStore = {
   get(): number | null {
     const raw = localStorage.getItem(SHOP_KEY)
@@ -89,6 +123,26 @@ export const api = {
     }),
   getShop: (id: number) => request<Shop>(`/shops/${id}`),
   getReorder: (shopId: number) => request<Reorder>(`/shops/${shopId}/reorder`),
+  createScan: (shopId: number, photo: Blob) => {
+    const form = new FormData()
+    form.append('image', photo, 'shelf.jpg')
+    return request<Scan>(`/shops/${shopId}/scans`, { method: 'POST', body: form })
+  },
+  getScan: (shopId: number, scanId: number) => request<Scan>(`/shops/${shopId}/scans/${scanId}`),
+  scanImageUrl: (shopId: number, scanId: number) =>
+    `${BASE}/shops/${shopId}/scans/${scanId}/image`,
+  confirmItem: (shopId: number, scanId: number, itemId: number, productId: number) =>
+    request<ScanItem>(`/shops/${shopId}/scans/${scanId}/items/${itemId}/confirm`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product_id: productId }),
+    }),
+  saveCounts: (shopId: number, scanId: number, hidden: Record<number, number>) =>
+    request<StockEvent[]>(`/shops/${shopId}/scans/${scanId}/counts`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hidden }),
+    }),
 }
 
 /** A WhatsApp link that opens the chat picker with the order text filled in. */

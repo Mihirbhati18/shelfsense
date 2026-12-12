@@ -1,0 +1,300 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import { api, shopStore, type Product, type Scan, type ScanItem } from '../api/client'
+import { Button } from '../components/Button'
+import { Icon } from '../components/Icon'
+import { Level } from '../components/Level'
+import { Stepper } from '../components/Stepper'
+import { EmptyState, ScreenHeader } from '../components/Surfaces'
+import { keepUnits } from '../format'
+import styles from './Review.module.css'
+
+type Load = { state: 'loading' } | { state: 'error' } | { state: 'ready'; scan: Scan }
+
+/** The product an item now stands for: the shopkeeper's pick, else a sure or likely guess. */
+function chosenProduct(item: ScanItem, picks: Record<number, Product>): Product | null {
+  if (picks[item.id]) return picks[item.id]
+  return item.level === 'red' ? null : item.product
+}
+
+function Crop({ photo, scan, item }: { photo: string; scan: Scan; item: ScanItem }) {
+  const { x1, y1, x2, y2 } = item.box
+  const w = Math.max(1, x2 - x1)
+  const h = Math.max(1, y2 - y1)
+  const pos = (start: number, size: number, total: number) =>
+    total - size > 0 ? `${(start / (total - size)) * 100}%` : '0%'
+  return (
+    <div
+      className={styles.crop}
+      role="img"
+      aria-label="Close-up of the packet"
+      style={{
+        aspectRatio: `${w} / ${h}`,
+        backgroundImage: `url(${photo})`,
+        backgroundSize: `${(scan.width / w) * 100}% ${(scan.height / h) * 100}%`,
+        backgroundPosition: `${pos(x1, w, scan.width)} ${pos(y1, h, scan.height)}`,
+      }}
+    />
+  )
+}
+
+export function Review() {
+  const { scanId } = useParams()
+  const location = useLocation()
+  const shopId = shopStore.get()
+  const id = Number(scanId)
+  const [load, setLoad] = useState<Load>({ state: 'loading' })
+  const [picks, setPicks] = useState<Record<number, Product>>({})
+  // Items the shopkeeper said are none of the suggestions: left out of the count.
+  const [skipped, setSkipped] = useState<Set<number>>(new Set())
+  const [busy, setBusy] = useState(false)
+  const [hidden, setHidden] = useState<Record<number, number>>({})
+  const [saved, setSaved] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const photo =
+    (location.state as { photoUrl?: string } | null)?.photoUrl ??
+    (shopId !== null ? api.scanImageUrl(shopId, id) : '')
+
+  useEffect(() => {
+    if (shopId === null || Number.isNaN(id)) return
+    api
+      .getScan(shopId, id)
+      .then((scan) => {
+        setLoad({ state: 'ready', scan })
+        const already: Record<number, Product> = {}
+        for (const item of scan.items) {
+          const confirmed = [item.product, ...item.options].find(
+            (p) => p && p.id === item.confirmed_product_id,
+          )
+          if (confirmed) already[item.id] = confirmed
+        }
+        setPicks(already)
+      })
+      .catch(() => setLoad({ state: 'error' }))
+  }, [id, shopId])
+
+  const scan = load.state === 'ready' ? load.scan : null
+  const groups = useMemo(() => {
+    const items = scan?.items ?? []
+    return {
+      green: items.filter((i) => i.level === 'green'),
+      yellow: items.filter((i) => i.level === 'yellow'),
+      red: items.filter((i) => i.level === 'red'),
+    }
+  }, [scan])
+
+  const counts = useMemo(() => {
+    const byProduct = new Map<number, { product: Product; visible: number }>()
+    for (const item of scan?.items ?? []) {
+      if (skipped.has(item.id)) continue
+      const product = chosenProduct(item, picks)
+      if (!product) continue
+      const entry = byProduct.get(product.id) ?? { product, visible: 0 }
+      entry.visible += 1
+      byProduct.set(product.id, entry)
+    }
+    return [...byProduct.values()]
+  }, [scan, picks, skipped])
+
+  if (shopId === null || load.state === 'error') {
+    return (
+      <EmptyState
+        title="This scan could not be opened"
+        body="It may belong to another shop, or the server is not answering."
+        action={<Link to="/scan">Scan again</Link>}
+      />
+    )
+  }
+  if (!scan) {
+    return (
+      <p className={styles.status} role="status">
+        Opening the scan
+      </p>
+    )
+  }
+
+  async function confirm(item: ScanItem, product: Product) {
+    await api.confirmItem(shopId!, scan!.id, item.id, product.id)
+    setPicks((current) => ({ ...current, [item.id]: product }))
+  }
+
+  async function run(task: () => Promise<void>) {
+    setBusy(true)
+    setError(null)
+    try {
+      await task()
+    } catch {
+      setError('That did not save. Check the connection and try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const greenLeft = groups.green.filter((i) => !picks[i.id] && i.product)
+  const yellowLeft = groups.yellow.filter((i) => !picks[i.id] && !skipped.has(i.id))
+  const total = scan.items.length
+
+  return (
+    <div className={styles.page}>
+      <ScreenHeader
+        context="Shelf photo"
+        title={total === 1 ? '1 packet on this shelf' : `${total} packets on this shelf`}
+        hindi={`${total} पैकेट मिले`}
+      >
+        <Link to="/scan" className={styles.back} aria-label="Back to the camera">
+          <Icon name="back" />
+        </Link>
+      </ScreenHeader>
+
+      <div className={styles.photo} style={{ aspectRatio: `${scan.width} / ${scan.height}` }}>
+        <img src={photo} alt="The shelf photo" className={styles.photoImg} />
+        {scan.items.map((item) => (
+          <span
+            key={item.id}
+            aria-hidden="true"
+            className={`${styles.box} ${styles[picks[item.id] ? 'done' : item.level]}`}
+            style={{
+              left: `${(item.box.x1 / scan.width) * 100}%`,
+              top: `${(item.box.y1 / scan.height) * 100}%`,
+              width: `${((item.box.x2 - item.box.x1) / scan.width) * 100}%`,
+              height: `${((item.box.y2 - item.box.y1) / scan.height) * 100}%`,
+            }}
+          />
+        ))}
+      </div>
+
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
+
+      {groups.green.length > 0 && (
+        <section className={styles.sure} aria-label="Sure">
+          <span className={styles.count}>{groups.green.length}</span>
+          <div className={styles.grow}>
+            <h2 className={styles.stripTitle}>Sure</h2>
+            <p className={styles.names}>
+              {[...new Set(groups.green.map((i) => i.product?.display_name).filter(Boolean))]
+                .map((n) => keepUnits(n as string))
+                .join(', ')}
+            </p>
+          </div>
+          {greenLeft.length > 0 ? (
+            <Button
+              tone="plain"
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  for (const item of greenLeft) await confirm(item, item.product!)
+                })
+              }
+            >
+              Confirm all
+            </Button>
+          ) : (
+            <span className={styles.doneMark}>
+              <Icon name="check" strokeWidth={3} /> Confirmed
+            </span>
+          )}
+        </section>
+      )}
+
+      {yellowLeft.length > 0 && (
+        <section className={styles.pick} aria-label="Pick the right one">
+          <div className={styles.pickHead}>
+            <span className={styles.count}>{yellowLeft.length}</span>
+            <h2 className={styles.stripTitle}>Pick the right one</h2>
+          </div>
+          {yellowLeft.map((item) => {
+            const choices = item.options.length ? item.options : item.product ? [item.product] : []
+            return (
+              <div key={item.id} className={styles.question}>
+                <Crop photo={photo} scan={scan} item={item} />
+                <div className={styles.choices}>
+                  <Level level="yellow" />
+                  {choices.map((product) => (
+                    <button
+                      key={product.id}
+                      type="button"
+                      className={styles.choice}
+                      disabled={busy}
+                      onClick={() => run(() => confirm(item, product))}
+                    >
+                      {keepUnits(product.display_name)}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className={styles.none}
+                    disabled={busy}
+                    onClick={() => setSkipped((current) => new Set(current).add(item.id))}
+                  >
+                    None of these
+                  </button>
+                </div>
+              </div>
+            )
+          })}
+        </section>
+      )}
+
+      {groups.red.length > 0 && (
+        <section className={styles.retake} aria-label="Not recognised">
+          <span className={`${styles.count} ${styles.countStop}`}>{groups.red.length}</span>
+          <div className={styles.grow}>
+            <h2 className={styles.stripTitle}>Not recognised</h2>
+            <p className={styles.names}>Too blurry, or a product this shop has not taught yet.</p>
+          </div>
+          <Link to="/scan" className={styles.retakeLink}>
+            Retake
+          </Link>
+        </section>
+      )}
+
+      {counts.length > 0 && (
+        <section className={styles.hidden} aria-label="Packets the photo cannot see">
+          <h2 className={styles.hiddenTitle}>Anything behind the front row?</h2>
+          <p className={styles.names}>Add packets the photo cannot see, then save the count.</p>
+          <ul className={styles.countList}>
+            {counts.map(({ product, visible }) => (
+              <li key={product.id} className={styles.countRow}>
+                <span className={styles.grow}>
+                  <strong>{keepUnits(product.display_name)}</strong>
+                  <span className={styles.seen}>
+                    {visible} seen, {visible + (hidden[product.id] ?? 0)} in total
+                  </span>
+                </span>
+                <Stepper
+                  value={hidden[product.id] ?? 0}
+                  unit="hidden packet"
+                  onChange={(v) => setHidden((h) => ({ ...h, [product.id]: v }))}
+                />
+              </li>
+            ))}
+          </ul>
+          {saved ? (
+            <p className={styles.saved} role="status">
+              <Icon name="check" strokeWidth={3} /> Count saved. <Link to="/">See today's orders</Link>
+            </p>
+          ) : (
+            <Button
+              wide
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  const extra = Object.fromEntries(Object.entries(hidden).filter(([, v]) => v > 0))
+                  await api.saveCounts(shopId, scan.id, extra)
+                  setSaved(true)
+                })
+              }
+            >
+              {yellowLeft.length > 0 ? 'Save count with best guesses' : 'Save count'}
+            </Button>
+          )}
+        </section>
+      )}
+    </div>
+  )
+}

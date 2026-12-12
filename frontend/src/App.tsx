@@ -1,6 +1,8 @@
 import { Link, Outlet, Route, Routes } from 'react-router-dom'
 import { TabBar } from './components/TabBar'
 import { EmptyState, ScreenHeader } from './components/Surfaces'
+import { Review } from './screens/Review'
+import { Scan } from './screens/Scan'
 import { Shop } from './screens/Shop'
 import { Today } from './screens/Today'
 import styles from './App.module.css'
@@ -36,11 +38,13 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Today />} />
         <Route path="stock" element={<NotYet title="Stock" />} />
-        <Route path="scan" element={<NotYet title="Scan a shelf" />} />
         <Route path="orders" element={<NotYet title="Orders" />} />
         <Route path="shop" element={<Shop />} />
         <Route path="*" element={<NotYet title="Not found" />} />
       </Route>
+      {/* The camera and its review fill the screen, without the tab bar. */}
+      <Route path="scan" element={<Scan />} />
+      <Route path="review/:scanId" element={<Review />} />
     </Routes>
   )
 }
