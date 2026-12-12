@@ -159,3 +159,16 @@ def test_cors_allows_only_the_web_app(client):
     assert allowed.headers["access-control-allow-origin"] == "http://localhost:5173"
     other = client.get("/health", headers={"Origin": "https://evil.example"})
     assert "access-control-allow-origin" not in other.headers
+
+
+def test_scan_photo_is_served(client, catalogue, shop):
+    r = client.post(
+        f"/shops/{shop['id']}/scans",
+        files={"image": ("s.jpg", jpeg(product_image("surf")), "image/jpeg")},
+    )
+    scan = r.json()
+    photo = client.get(f"/shops/{shop['id']}/scans/{scan['id']}/image")
+    assert photo.status_code == 200
+    assert photo.headers["content-type"] == "image/jpeg"
+    assert photo.content[:2] == b"\xff\xd8"  # JPEG start marker
+    assert client.get(f"/shops/{shop['id']}/scans/999/image").status_code == 404
