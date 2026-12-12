@@ -43,6 +43,9 @@ class Signals:
     text_key: str | None = None
     text_score: float = 0.0
     barcode_key: str | None = None
+    # The print matched a taught product strongly, but no single variant won
+    # (e.g. the 70 g and 140 g packs share one design).
+    print_seen: bool = False
 
 
 @dataclass
@@ -119,4 +122,12 @@ def decide(signals: Signals, thresholds: Thresholds | None = None) -> Verdict:
             return Verdict(Level.GREEN, candidate, [candidate], agree)
         return Verdict(Level.YELLOW, candidate, options, [*agree, "reference on probation"])
 
-    return Verdict(Level.YELLOW, candidate, options, agree or ["weak picture match"])
+    if agree:
+        return Verdict(Level.YELLOW, candidate, options, agree)
+    if s.print_seen:
+        return Verdict(Level.YELLOW, candidate, options, ["print matches; size or variant unclear"])
+
+    # Only a middling picture match and nothing else: on real shelves this is
+    # almost always a product the shop has not taught yet (D-018). Say so
+    # instead of guessing; keep the guess as an option for the teach screen.
+    return Verdict(Level.RED, None, options, ["not taught yet: weak picture match only"])
