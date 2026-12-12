@@ -111,11 +111,26 @@ Shelf composites: 6 shelves, 10 packets each (60 packets), built by placing real
 | Packets found (packet-in-tile recall) | **100%** (60 / 60) |
 | Detection precision (packet-in-tile) | **92.3%** |
 | Detection, strict IoU 0.5 (recall / precision) | 78.3% / 72.3% |
-| Packets named correctly | **75.0%** (45 / 60) |
+| Packets named correctly (green or yellow) | **61.7%** (37 / 60) |
+| Right product named or offered first (incl. red "Is it ...?") | **75.0%** (45 / 60) |
 | Auto-accepted (green) and correct | 14 of 15 |
-| Time per shelf photo | 3.7 s mean, 4.1 s max |
+| Time per shelf photo | 2.6 s mean, 2.7 s max |
 
-How to read this: each true box is a whole photo tile, background included, while the detector boxes only the packet inside it, so strict IoU matching counts many good boxes as misses; packet-in-tile matching is the fairer measure and both are reported. Composites contain real packaging but not real shelf clutter, so real shelf photos will score lower. Of 15 auto-accepted packets, one was wrong.
+How to read this: each true box is a whole photo tile, background included, while the detector boxes only the packet inside it, so strict IoU matching counts many good boxes as misses; packet-in-tile matching is the fairer measure and both are reported. Composites contain real packaging but not real shelf clutter, so real shelf photos will score lower. Of 15 auto-accepted packets, one was wrong. Since D-018, a packet with only a middling picture match is red ("not taught yet") with its best guess offered as one tap, so "named correctly" is lower than the 75.0% of the old rule while the right product is still offered first as often.
+
+### Real shelf photos (found online)
+
+Two shelf photos found online (not stored in this repository; low-resolution screenshots, about 700 x 425 and 360 x 355 pixels). One packet per brand was taught by cropping it from the photo, the 32 Indian products stayed in the index as distractors, and the whole shelf was recognised. The taught packets themselves are excluded from these counts.
+
+| Measure | Old-style shop shelf | Supermarket aisle |
+| --- | --- | --- |
+| Boxes found | 70, nearly every packet separately | 61; small far jars merged into one box per row |
+| Copies of taught products named correctly | 22 / 27 (81%) | Horlicks 4 / 4; Complan mostly, some angled packs on the top shelf red |
+| Untaught products | 27 boxes red, 4 still get a wrong guess | many tiny packs still get a wrong guess |
+| Wrong auto-accepts (green) | 2 of 5: Robin Stysel taken for the taught Robin Starch (same design, one word differs) | 0 of 3 |
+| Time per photo | 10.5 s | 13.1 s |
+
+What this shows: teach-once-find-the-rest works for distinct packs; look-alike variants need the words on the pack read (OCR); far, small items need higher-resolution photos or tiled detection. Two photos are a spot check, not a benchmark.
 
 ### Stock and reordering (simulated)
 
@@ -140,7 +155,7 @@ Real models (OWLv2 + CLIP + SIFT) on the RTX 3050, SQLite: 32 products taught th
 | Packets found | 30 / 30 |
 | Packets named correctly | 22 / 30 |
 
-All items were yellow: products taught by choice start on probation, so nothing is auto-accepted until confirmed (by design).
+All items were yellow: products taught by choice start on probation, so nothing is auto-accepted until confirmed (by design). Measured before D-018.
 
 ### Recognition from one reference photo
 
