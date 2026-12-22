@@ -64,6 +64,7 @@ from .schemas import (
     ScanOut,
     ShopIn,
     ShopOut,
+    UndoIn,
 )
 from .services import (
     MediaStore,
@@ -160,7 +161,9 @@ def create_app(
             source=row.source,
         )
 
-    def add_reference(session, shop_id, product, image, status_, source) -> ReferenceRow:
+    def add_reference(
+        session, shop_id, product, image, status_, source, scan_item_id=None
+    ) -> ReferenceRow:
         v = vision()
         vector = v.embedder.embed([image])[0].astype("float32")
         row = ReferenceRow(
@@ -172,6 +175,7 @@ def create_app(
             embedding=vector.tobytes(),
             image_path="",
             source=source,
+            scan_item_id=scan_item_id,
         )
         session.add(row)
         session.flush()
@@ -179,6 +183,20 @@ def create_app(
         session.commit()
         cache().invalidate(shop_id)
         return row
+
+    def forget_lessons(session: Session, shop_id: int, item_ids: list[int]) -> None:
+        """Remove what these packets taught: the references and their pictures."""
+        rows = session.scalars(
+            select(ReferenceRow).where(
+                ReferenceRow.shop_id == shop_id, ReferenceRow.scan_item_id.in_(item_ids)
+            )
+        ).all()
+        for row in rows:
+            session.delete(row)
+        session.commit()
+        cache().invalidate(shop_id)
+        for row in rows:
+            media.delete(row.image_path)
 
     # ------------------------------------------------------------ health
 
@@ -482,13 +500,61 @@ def create_app(
             if product.barcode != barcodes.normalize(body.barcode):
                 raise HTTPException(status.HTTP_409_CONFLICT, "barcode is for another product")
             known = RefStatus.TRUSTED, "barcode"
+        if item.confirmed_product_id is not None:
+            forget_lessons(session, shop_id, [item.id])  # a changed answer replaces the old one
         item.confirmed_product_id = product.id
         session.commit()
         picture = media.load(scan.image_path)
         if picture is not None:
             piece = crop(picture, Box(item.x1, item.y1, item.x2, item.y2))
-            add_reference(session, shop_id, product, piece, *known)
+            add_reference(session, shop_id, product, piece, *known, scan_item_id=item.id)
         return next(i for i in scan_out(scan, session).items if i.id == item_id)
+
+    def look_again(session: Session, scan: Scan, waiting: list[ScanItem], keep_red: bool) -> None:
+        """Recognise these packets again, in the boxes already found.
+
+        ``keep_red`` leaves a packet as it was when there is still no answer for it.
+        """
+        picture = media.load(scan.image_path)
+        if not waiting or picture is None:
+            return
+        # All boxes, not only the waiting ones: words on the photo go to the smallest box
+        # around them, so an answered packet must still claim its own words.
+        boxes = FixedBoxes([Box(i.x1, i.y1, i.x2, i.y2) for i in scan.items])
+        report = make_recognizer(session, scan.shop_id, boxes).recognize(picture)
+        again = {i.id for i in waiting}
+        for item, found in zip(scan.items, report.items, strict=True):
+            if item.id not in again:
+                continue
+            if keep_red and found.level is Level.RED:
+                continue
+            item.level = found.level.value
+            item.product_id = int(found.product_key) if found.product_key else None
+            item.similarity = found.similarity
+            item.options = [int(o) for o in found.options]
+            item.reasons = found.reasons
+        session.commit()
+
+    @app.post("/shops/{shop_id}/scans/{scan_id}/undo", response_model=ScanOut)
+    def undo_answers(
+        shop_id: int, scan_id: int, body: UndoIn, session: Session = Depends(get_session)
+    ):
+        """Take back answers: forget what they taught and look again without it.
+
+        Every packet still waiting for an answer is checked again, because a wrong
+        lesson may have named its neighbours.
+        """
+        scan = get_scan(session, shop_id, scan_id)
+        wanted = set(body.item_ids)
+        chosen = [i for i in scan.items if i.id in wanted]
+        if len(chosen) != len(wanted):
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "item not found")
+        for item in chosen:
+            item.confirmed_product_id = None
+        forget_lessons(session, shop_id, [i.id for i in chosen])
+        waiting = [i for i in scan.items if i.confirmed_product_id is None]
+        look_again(session, scan, waiting, keep_red=False)
+        return scan_out(scan, session)
 
     @app.post("/shops/{shop_id}/scans/{scan_id}/recheck", response_model=ScanOut)
     def recheck_scan(shop_id: int, scan_id: int, session: Session = Depends(get_session)):
@@ -499,19 +565,7 @@ def create_app(
         """
         scan = get_scan(session, shop_id, scan_id)
         waiting = [i for i in scan.items if i.level == "red" and i.confirmed_product_id is None]
-        picture = media.load(scan.image_path)
-        if waiting and picture is not None:
-            boxes = FixedBoxes([Box(i.x1, i.y1, i.x2, i.y2) for i in waiting])
-            report = make_recognizer(session, shop_id, boxes).recognize(picture)
-            for item, found in zip(waiting, report.items, strict=True):
-                if found.level is Level.RED:
-                    continue  # nothing new to say; keep the earlier guess
-                item.level = found.level.value
-                item.product_id = int(found.product_key) if found.product_key else None
-                item.similarity = found.similarity
-                item.options = [int(o) for o in found.options]
-                item.reasons = found.reasons
-            session.commit()
+        look_again(session, scan, waiting, keep_red=True)
         return scan_out(scan, session)
 
     register_stock_routes(app, get_session, get_shop, get_product)

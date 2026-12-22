@@ -78,6 +78,10 @@ class ReferenceRow(Base):
     embedding: Mapped[bytes] = mapped_column(LargeBinary)
     image_path: Mapped[str] = mapped_column(String(300))
     source: Mapped[str] = mapped_column(String(20))  # barcode | choice | scan
+    # The packet this was cut from, so that undoing the answer also removes the lesson.
+    scan_item_id: Mapped[int | None] = mapped_column(
+        ForeignKey("scan_items.id", name="fk_product_references_scan_item"), index=True
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     product: Mapped[ProductRow] = relationship()

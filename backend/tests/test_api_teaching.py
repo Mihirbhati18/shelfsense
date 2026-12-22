@@ -116,3 +116,114 @@ def test_counts_can_be_saved_again_after_naming_more(client, catalogue, shop, de
         assert client.post(f"{url}/counts", json={}).status_code == 201
     row = client.get(f"/shops/{shop['id']}/stock").json()[0]
     assert (row["last_count"], row["anomalies"]) == (2, [])
+
+
+def undo(client, shop, scan, *item_ids):
+    return client.post(
+        f"/shops/{shop['id']}/scans/{scan['id']}/undo", json={"item_ids": list(item_ids)}
+    )
+
+
+def test_undo_forgets_the_lesson_and_what_it_spread(client, catalogue, shop, detector, tmp_path):
+    """The mistake seen in a trial run: one wrong barcode renamed the neighbours too."""
+    maggi, surf = catalogue[MAGGI], catalogue[SURF]
+    scan = scan_shelf(client, shop, detector, ["surf", "surf", "dettol"])
+    first, second = scan["items"][0], scan["items"][1]
+    confirm(client, shop, scan, first, product_id=maggi["id"], barcode=maggi["barcode"])
+    spread = client.post(f"/shops/{shop['id']}/scans/{scan['id']}/recheck").json()
+    assert spread["items"][1]["product"]["id"] == maggi["id"]  # wrong, because of the lesson
+    pictures = tmp_path / "media" / f"shop_{shop['id']}"
+    assert len(list(pictures.glob("ref_*.jpg"))) == 1
+
+    fixed = undo(client, shop, scan, first["id"]).json()
+    assert fixed["levels"] == {"red": 3}
+    assert fixed["counts"] == {}
+    assert all(i["confirmed_product_id"] is None and not i["options"] for i in fixed["items"])
+    assert first_reference(client, shop) is None
+    assert not list(pictures.glob("ref_*.jpg"))
+
+    confirm(client, shop, scan, first, product_id=surf["id"], barcode=surf["barcode"])
+    again = client.post(f"/shops/{shop['id']}/scans/{scan['id']}/recheck").json()
+    assert next(i for i in again["items"] if i["id"] == second["id"])["product"]["id"] == surf["id"]
+
+
+def test_undo_keeps_other_answers_and_other_lessons(client, catalogue, shop, detector):
+    surf, maggi = catalogue[SURF], catalogue[MAGGI]
+    teach(client, shop, product_image("surf"), barcode=surf["barcode"])
+    scan = scan_shelf(client, shop, detector, ["surf", "dettol"])
+    a, b = scan["items"]
+    confirm(client, shop, scan, a, product_id=surf["id"])
+    confirm(client, shop, scan, b, product_id=maggi["id"])
+    fixed = undo(client, shop, scan, b["id"]).json()
+    assert [i["confirmed_product_id"] for i in fixed["items"]] == [surf["id"], None]
+    assert first_reference(client, shop) == ("trusted", "barcode")
+
+
+def test_undo_rejects_packets_of_another_scan(client, catalogue, shop, detector):
+    scan = scan_shelf(client, shop, detector, ["surf"])
+    other = scan_shelf(client, shop, detector, ["surf"])
+    item = scan["items"][0]
+    confirm(client, shop, scan, item, product_id=catalogue[SURF]["id"])
+    assert undo(client, shop, other, item["id"]).status_code == 404
+    assert undo(client, shop, scan).status_code == 422
+    assert first_reference(client, shop) is not None
+
+
+def test_a_changed_answer_replaces_the_old_lesson(client, catalogue, shop, detector, tmp_path):
+    scan = scan_shelf(client, shop, detector, ["surf"])
+    item = scan["items"][0]
+    confirm(client, shop, scan, item, product_id=catalogue[MAGGI]["id"])
+    confirm(client, shop, scan, item, product_id=catalogue[SURF]["id"])
+    assert len(list((tmp_path / "media" / f"shop_{shop['id']}").glob("ref_*.jpg"))) == 1
+
+
+def test_saving_a_corrected_count_removes_the_wrong_product(client, catalogue, shop, detector):
+    surf, maggi = catalogue[SURF], catalogue[MAGGI]
+    scan = scan_shelf(client, shop, detector, ["surf"])
+    item = scan["items"][0]
+    url = f"/shops/{shop['id']}/scans/{scan['id']}/counts"
+    confirm(client, shop, scan, item, product_id=maggi["id"])
+    client.post(url, json={})
+    undo(client, shop, scan, item["id"])
+    confirm(client, shop, scan, item, product_id=surf["id"])
+    client.post(url, json={})
+    stock = client.get(f"/shops/{shop['id']}/stock").json()
+    assert [(r["product"]["id"], r["last_count"]) for r in stock] == [(surf["id"], 1)]
+
+
+def test_an_answered_packet_keeps_its_own_words_on_a_recheck(tmp_path, detector):
+    """A waiting box around an answered packet must not be named by that packet's label."""
+    from fastapi.testclient import TestClient
+
+    from shelfsense.api.app import create_app
+    from shelfsense.api.config import Settings
+    from shelfsense.api.services import Vision
+    from shelfsense.recognition.detection import Box
+    from shelfsense.recognition.embeddings import ClassicalEmbedder
+    from shelfsense.recognition.ocr import Word
+
+    class Reader:
+        def read(self, image):
+            return [Word("Dettol Handwash 200 ml", 0.95, 20, 20, 60, 40)]
+
+    settings = Settings(
+        database_url=f"sqlite:///{tmp_path / 'ocr.db'}", media_dir=tmp_path / "media", ocr="rapid"
+    )
+
+    def vision(_settings):
+        return Vision(ClassicalEmbedder(), detector, None, "classical-v1", Reader())
+
+    detector.boxes = [Box(10, 10, 80, 60), Box(0, 0, 150, 150)]
+    with TestClient(create_app(settings, vision_factory=vision)) as c:
+        dettol = {"brand": "Dettol", "product": "Handwash", "size": "200 ml"}
+        c.post("/products", json=dettol)
+        other = c.post("/products", json={"brand": "Vim", "product": "Bar"}).json()
+        shop = c.post("/shops", json={"name": "Ramesh Kirana"}).json()
+        photo = {"image": ("s.jpg", jpeg(product_image("surf")), "image/jpeg")}
+        scan = c.post(f"/shops/{shop['id']}/scans", files=photo).json()
+        small, large = scan["items"]
+        assert (small["level"], large["level"]) == ("yellow", "red")
+        confirm(c, shop, scan, small, product_id=other["id"])
+        again = c.post(f"/shops/{shop['id']}/scans/{scan['id']}/recheck").json()
+    assert "suggested from label text" not in again["items"][1]["reasons"]
+    assert again["items"][1]["product"] is None or again["items"][1]["product"]["brand"] == "Vim"

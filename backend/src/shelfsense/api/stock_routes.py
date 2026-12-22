@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from ..stock.engine import EventKind, StockEvent, StockModel
@@ -227,7 +227,11 @@ def register_stock_routes(
     def counts_from_scan(
         shop_id: int, scan_id: int, body: ScanCountsIn, session: Session = Depends(get_session)
     ):
-        """Record a count for every product seen in the scan, plus hidden units."""
+        """Record a count for every product seen in the scan, plus hidden units.
+
+        Saving again replaces the earlier count from the same photo, so a corrected
+        answer does not leave the wrong product in stock.
+        """
         scan = session.get(Scan, scan_id)
         if scan is None or scan.shop_id != shop_id:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "scan not found")
@@ -242,6 +246,11 @@ def register_stock_routes(
         totals = {
             pid: visible.get(pid, 0) + body.hidden.get(pid, 0) for pid in {*visible, *body.hidden}
         }
+        session.execute(
+            delete(StockEventRow).where(
+                StockEventRow.scan_id == scan_id, StockEventRow.kind == EventKind.COUNT.value
+            )
+        )
         at = _utc(scan.created_at)
         rows = [
             add_event(session, shop_id, pid, EventKind.COUNT, qty, at, "scan", scan_id)
