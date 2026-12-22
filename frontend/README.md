@@ -24,5 +24,5 @@ npm run build
 | --- | --- |
 | `src/styles/tokens.css` | Colours, type scale, borders, shadows, spacing |
 | `src/components/` | Button, Level badge, Stepper, tab bar, and the surfaces: header, panel, order slip, glass, empty state |
-| `src/screens/` | Today and Shop; Scan, Review, Stock and Orders are next |
+| `src/screens/` | Today, Scan, Review (with Teach, opened from a packet), Orders, Stock and Shop |
 | `src/api/client.ts` | Typed client for the REST API |

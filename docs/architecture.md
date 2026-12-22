@@ -56,7 +56,7 @@ Reorder alerts fire when days of stock left is at most the distributor's deliver
 | `app.py` | FastAPI routes; timing middleware |
 | `../migrations/` | Alembic schema migrations |
 
-Teaching stores the crop on disk and its embedding in the database, then invalidates the shop's cached index. A scan runs the shelf recognizer against that index and stores every item with its level and candidate products; confirming an item adds its crop as a new pending reference.
+Teaching stores the crop on disk and its embedding in the database, then invalidates the shop's cached index. A scan runs the shelf recognizer against that index and stores every item with its level and candidate products; confirming an item adds its crop as a new pending reference, or a trusted one when the product's own barcode is sent with it. `recheck` then runs the recognizer again on the packets that are still red, with their stored boxes instead of the detector.
 
 ### Recognition core (phase 2)
 
@@ -69,6 +69,7 @@ Teaching stores the crop on disk and its embedding in the database, then invalid
 | `keypoints.py` | ORB/SIFT keypoints, Lowe ratio test, RANSAC homography; `best_match` picks a variant only with a clear margin over the runner-up |
 | `decision.py` | Combines picture, keypoints, label text and barcode into green / yellow / red |
 | `teaching.py` | Barcode teaching (trusted), choice teaching (pending), promotion, clean-up |
+| `barcode_photo.py` | Reads a barcode number from a photo (OpenCV), accepting only valid check digits |
 | `ocr.py` | Reads the shelf once with RapidOCR (optional), shares words out to packets, matches them to one catalogue product or none |
 | `clip_embedder.py` | CLIP image and text embeddings (optional `vision` extra) |
 | `augment.py`, `evaluate.py` | Shelf-style augmentation; retrieval benchmark behind `shelfsense evaluate` |
