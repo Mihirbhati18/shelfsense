@@ -21,6 +21,10 @@ Columns:
 | image_url | https://... | where the image came from (e.g. Open Food Facts); optional |
 | source | sample | where the record came from |
 
+## Evaluation catalogue
+
+`eval_catalogue.csv` lists the 32 real products used by `scripts/evaluate_ocr.py` and `scripts/evaluate_shelf.py --catalogue`. Its `image_file` column holds the product's folder name in `data/images/eval/`. Product data from Open Food Facts, openfoodfacts.org (ODbL); one Lay's name was corrected to match its pack.
+
 ## Open Food Facts
 
 Indian products can be imported from the [Open Food Facts](https://world.openfoodfacts.org/) data dump (JSONL, gzip):
