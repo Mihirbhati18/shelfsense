@@ -1,0 +1,8 @@
+.crop {
+  flex-shrink: 0;
+  width: 84px;
+  max-height: 140px;
+  border: var(--border);
+  background-color: var(--paper);
+  background-repeat: no-repeat;
+}

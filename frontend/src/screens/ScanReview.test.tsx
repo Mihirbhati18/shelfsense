@@ -30,6 +30,7 @@ const item = (id: number, level: ScanItem['level'], p: Product | null, options: 
   options,
   reasons: [],
   confirmed_product_id: null,
+  confirmed_product: null,
 })
 
 const scan: Scan = {
@@ -143,7 +144,7 @@ describe('Review', () => {
     await userEvent.click(within(hidden).getByRole('button', { name: 'Save count' }))
     expect(await within(hidden).findByText(/Count saved/)).toBeInTheDocument()
     const counts = calls.find((c) => c.url.endsWith('/scans/42/counts'))
-    expect(JSON.parse(counts!.body!)).toEqual({ hidden: { '3': 2 } })
+    expect(JSON.parse(counts!.body!)).toEqual({ hidden: { '3': 2 }, skip: [] })
   })
 
   it('leaves out an item that is none of the suggestions', async () => {
@@ -191,7 +192,7 @@ describe('Review', () => {
     openReview(vi.fn(() => json(many)))
     const red = await screen.findByRole('region', { name: 'Not taught yet' })
     expect(within(red).getAllByText(/Is it/)).toHaveLength(3)
-    await userEvent.click(within(red).getByRole('button', { name: 'Ask about 2 more' }))
+    await userEvent.click(within(red).getByRole('button', { name: 'Show 2 more' }))
     expect(within(red).getAllByText(/Is it/)).toHaveLength(5)
   })
 

@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, shopStore, type Product, type Scan, type ScanItem } from '../api/client'
 import { Button } from '../components/Button'
+import { Crop } from '../components/Crop'
 import { Icon } from '../components/Icon'
 import { Level } from '../components/Level'
 import { Stepper } from '../components/Stepper'
 import { EmptyState, ScreenHeader } from '../components/Surfaces'
 import { keepUnits } from '../format'
 import styles from './Review.module.css'
+import { Teach } from './Teach'
 
 // A new shop's first photo can be mostly untaught: ask about a few, not all.
 const RED_SHOWN = 3
@@ -20,30 +22,11 @@ function chosenProduct(item: ScanItem, picks: Record<number, Product>): Product 
   return item.level === 'red' ? null : item.product
 }
 
-function Crop({ photo, scan, item }: { photo: string; scan: Scan; item: ScanItem }) {
-  const { x1, y1, x2, y2 } = item.box
-  const w = Math.max(1, x2 - x1)
-  const h = Math.max(1, y2 - y1)
-  const pos = (start: number, size: number, total: number) =>
-    total - size > 0 ? `${(start / (total - size)) * 100}%` : '0%'
-  return (
-    <div
-      className={styles.crop}
-      role="img"
-      aria-label="Close-up of the packet"
-      style={{
-        aspectRatio: `${w} / ${h}`,
-        backgroundImage: `url(${photo})`,
-        backgroundSize: `${(scan.width / w) * 100}% ${(scan.height / h) * 100}%`,
-        backgroundPosition: `${pos(x1, w, scan.width)} ${pos(y1, h, scan.height)}`,
-      }}
-    />
-  )
-}
-
 export function Review() {
   const { scanId } = useParams()
   const location = useLocation()
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
   const shopId = shopStore.get()
   const id = Number(scanId)
   const [load, setLoad] = useState<Load>({ state: 'loading' })
@@ -55,6 +38,7 @@ export function Review() {
   const [hidden, setHidden] = useState<Record<number, number>>({})
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [learned, setLearned] = useState<string | null>(null)
 
   const photo =
     (location.state as { photoUrl?: string } | null)?.photoUrl ??
@@ -68,10 +52,7 @@ export function Review() {
         setLoad({ state: 'ready', scan })
         const already: Record<number, Product> = {}
         for (const item of scan.items) {
-          const confirmed = [item.product, ...item.options].find(
-            (p) => p && p.id === item.confirmed_product_id,
-          )
-          if (confirmed) already[item.id] = confirmed
+          if (item.confirmed_product) already[item.id] = item.confirmed_product
         }
         setPicks(already)
       })
@@ -123,6 +104,34 @@ export function Review() {
     setPicks((current) => ({ ...current, [item.id]: product }))
   }
 
+  // Naming a packet is a step in the browser history, so the phone's back button closes it.
+  function openTeach(item: ScanItem) {
+    navigate(`?add=${item.id}`, { state: location.state })
+  }
+
+  async function answer(item: ScanItem, product: Product, barcode?: string) {
+    await api.confirmItem(shopId!, scan!.id, item.id, product.id, barcode)
+    setPicks((current) => ({ ...current, [item.id]: product }))
+    setSaved(false)
+    const name = keepUnits(product.display_name)
+    let message = `Saved as ${name}. The app will look for it from now on.`
+    try {
+      const again = await api.recheckScan(shopId!, scan!.id)
+      const before = new Map(scan!.items.map((i) => [i.id, i.level]))
+      const news = again.items.filter((i) => i.level !== before.get(i.id))
+      if (news.length > 0) {
+        message = `Saved as ${name}. ${news.length} more on this shelf can be named now.`
+        // The app has a new idea about these, so ask again even after an earlier "No".
+        setSkipped((current) => new Set([...current].filter((i) => !news.some((n) => n.id === i))))
+      }
+      setLoad({ state: 'ready', scan: again })
+    } catch {
+      /* the answer is saved; the other packets can still be named by hand */
+    }
+    setLearned(message)
+    navigate(-1)
+  }
+
   async function run(task: () => Promise<void>) {
     setBusy(true)
     setError(null)
@@ -137,9 +146,26 @@ export function Review() {
 
   const greenLeft = groups.green.filter((i) => !picks[i.id] && i.product)
   const yellowLeft = groups.yellow.filter((i) => !picks[i.id] && !skipped.has(i.id))
-  // Not-taught items with a best guess get a one-tap question.
-  const redLeft = groups.red.filter((i) => i.options.length > 0 && !picks[i.id] && !skipped.has(i.id))
+  // Packets with a best guess come first: they take one tap.
+  const redLeft = groups.red
+    .filter((i) => !picks[i.id] && !skipped.has(i.id))
+    .sort((a, b) => Number(b.options.length > 0) - Number(a.options.length > 0))
+  const redNamed = groups.red.filter((i) => picks[i.id]).length
   const total = scan.items.length
+
+  const adding = scan.items.find((i) => String(i.id) === params.get('add') && !picks[i.id])
+  if (adding) {
+    return (
+      <Teach
+        key={adding.id}
+        photo={photo}
+        scan={scan}
+        item={adding}
+        onAnswer={(product, barcode) => answer(adding, product, barcode)}
+        onClose={() => navigate(-1)}
+      />
+    )
+  }
 
   return (
     <div className={styles.page}>
@@ -173,6 +199,12 @@ export function Review() {
       {error && (
         <p className={styles.error} role="alert">
           {error}
+        </p>
+      )}
+      {learned && (
+        <p className={styles.learned} role="status">
+          <Icon name="check" strokeWidth={3} />
+          <span>{learned}</span>
         </p>
       )}
 
@@ -231,14 +263,24 @@ export function Review() {
                       {keepUnits(product.display_name)}
                     </button>
                   ))}
-                  <button
-                    type="button"
-                    className={styles.none}
-                    disabled={busy}
-                    onClick={() => setSkipped((current) => new Set(current).add(item.id))}
-                  >
-                    None of these
-                  </button>
+                  <div className={styles.links}>
+                    <button
+                      type="button"
+                      className={styles.none}
+                      disabled={busy}
+                      onClick={() => setSkipped((current) => new Set(current).add(item.id))}
+                    >
+                      None of these
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.none}
+                      disabled={busy}
+                      onClick={() => openTeach(item)}
+                    >
+                      Say what it is
+                    </button>
+                  </div>
                 </div>
               </div>
             )
@@ -246,10 +288,10 @@ export function Review() {
         </section>
       )}
 
-      {groups.red.length > 0 && (
+      {groups.red.length > redNamed && (
         <section className={styles.retake} aria-label="Not taught yet">
           <div className={styles.retakeHead}>
-            <span className={`${styles.count} ${styles.countStop}`}>{groups.red.length}</span>
+            <span className={`${styles.count} ${styles.countStop}`}>{groups.red.length - redNamed}</span>
             <div className={styles.grow}>
               <h2 className={styles.stripTitle}>Not taught yet</h2>
               <p className={styles.names}>
@@ -262,37 +304,53 @@ export function Review() {
             </Link>
           </div>
           {(allRed ? redLeft : redLeft.slice(0, RED_SHOWN)).map((item) => {
-            const guess = item.options[0]
+            const guess = item.options.at(0)
             return (
               <div key={item.id} className={styles.question}>
                 <Crop photo={photo} scan={scan} item={item} />
                 <div className={styles.choices}>
-                  <p className={styles.guess}>Is it {keepUnits(guess.display_name)}?</p>
-                  <div className={styles.yesNo}>
-                    <button
-                      type="button"
-                      className={styles.choice}
-                      disabled={busy}
-                      onClick={() => run(() => confirm(item, guess))}
-                    >
-                      Yes
+                  {guess ? (
+                    <>
+                      <p className={styles.guess}>Is it {keepUnits(guess.display_name)}?</p>
+                      <div className={styles.yesNo}>
+                        <button
+                          type="button"
+                          className={styles.choice}
+                          disabled={busy}
+                          onClick={() => run(() => confirm(item, guess))}
+                        >
+                          Yes
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.choice}
+                          disabled={busy}
+                          onClick={() => setSkipped((current) => new Set(current).add(item.id))}
+                        >
+                          No
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        className={styles.none}
+                        disabled={busy}
+                        onClick={() => openTeach(item)}
+                      >
+                        Add this product
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" className={styles.choice} disabled={busy} onClick={() => openTeach(item)}>
+                      Add this product
                     </button>
-                    <button
-                      type="button"
-                      className={styles.choice}
-                      disabled={busy}
-                      onClick={() => setSkipped((current) => new Set(current).add(item.id))}
-                    >
-                      No
-                    </button>
-                  </div>
+                  )}
                 </div>
               </div>
             )
           })}
           {!allRed && redLeft.length > RED_SHOWN && (
             <button type="button" className={styles.more} onClick={() => setAllRed(true)}>
-              Ask about {redLeft.length - RED_SHOWN} more
+              Show {redLeft.length - RED_SHOWN} more
             </button>
           )}
         </section>
@@ -330,7 +388,7 @@ export function Review() {
               onClick={() =>
                 run(async () => {
                   const extra = Object.fromEntries(Object.entries(hidden).filter(([, v]) => v > 0))
-                  await api.saveCounts(shopId, scan.id, extra)
+                  await api.saveCounts(shopId, scan.id, extra, [...skipped])
                   setSaved(true)
                 })
               }
