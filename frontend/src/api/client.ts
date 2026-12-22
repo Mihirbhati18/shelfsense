@@ -174,6 +174,12 @@ export const api = {
     }),
   recheckScan: (shopId: number, scanId: number) =>
     request<Scan>(`/shops/${shopId}/scans/${scanId}/recheck`, { method: 'POST' }),
+  undoAnswers: (shopId: number, scanId: number, itemIds: number[]) =>
+    request<Scan>(`/shops/${shopId}/scans/${scanId}/undo`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ item_ids: itemIds }),
+    }),
   readBarcode: (photo: Blob) => {
     const form = new FormData()
     form.append('image', photo, 'barcode.jpg')

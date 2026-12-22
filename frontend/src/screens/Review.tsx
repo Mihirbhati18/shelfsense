@@ -8,6 +8,7 @@ import { Level } from '../components/Level'
 import { Stepper } from '../components/Stepper'
 import { EmptyState, ScreenHeader } from '../components/Surfaces'
 import { keepUnits } from '../format'
+import { Answers } from './Answers'
 import styles from './Review.module.css'
 import { Teach } from './Teach'
 
@@ -130,6 +131,27 @@ export function Review() {
     }
     setLearned(message)
     navigate(-1)
+  }
+
+  async function undo(items: ScanItem[], product: Product) {
+    const ids = items.map((i) => i.id)
+    const again = await api.undoAnswers(shopId!, scan!.id, ids)
+    setPicks((current) =>
+      Object.fromEntries(Object.entries(current).filter(([itemId]) => !ids.includes(Number(itemId)))),
+    )
+    setLoad({ state: 'ready', scan: again })
+    const what = ids.length === 1 ? 'that photo' : `those ${ids.length} photos`
+    setLearned(
+      `Undone. The app forgot ${what} of ${keepUnits(product.display_name)}.` +
+        (saved ? ' Save the count again to correct your stock.' : ''),
+    )
+    setSaved(false)
+    window.scrollTo(0, 0)
+  }
+
+  function askAgain(item: ScanItem) {
+    setSkipped((current) => new Set([...current].filter((i) => i !== item.id)))
+    setSaved(false)
   }
 
   async function run(task: () => Promise<void>) {
@@ -355,6 +377,16 @@ export function Review() {
           )}
         </section>
       )}
+
+      <Answers
+        photo={photo}
+        scan={scan}
+        picks={picks}
+        skipped={skipped}
+        busy={busy}
+        onUndo={(items, product) => void run(() => undo(items, product))}
+        onAskAgain={askAgain}
+      />
 
       {counts.length > 0 && (
         <section className={styles.hidden} aria-label="Packets the photo cannot see">
