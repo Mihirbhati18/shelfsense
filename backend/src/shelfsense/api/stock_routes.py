@@ -64,6 +64,8 @@ class EventOut(BaseModel):
 class ScanCountsIn(BaseModel):
     # Units the photo could not see (behind the front row, in the godown).
     hidden: dict[int, float] = Field(default_factory=dict)
+    # Scan items the shopkeeper said are none of the suggestions.
+    skip: list[int] = Field(default_factory=list)
 
 
 class StockOut(BaseModel):
@@ -232,8 +234,8 @@ def register_stock_routes(
         visible = Counter(
             item.confirmed_product_id or item.product_id
             for item in scan.items
-            if (item.confirmed_product_id or item.product_id)
-            and (item.confirmed_product_id or item.level in ("green", "yellow"))
+            if item.confirmed_product_id
+            or (item.product_id and item.level in ("green", "yellow") and item.id not in body.skip)
         )
         for product_id in body.hidden:
             get_product(session, product_id)

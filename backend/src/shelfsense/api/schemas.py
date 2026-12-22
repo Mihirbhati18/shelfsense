@@ -82,6 +82,7 @@ class ScanItemOut(BaseModel):
     options: list[ProductOut]
     reasons: list[str]
     confirmed_product_id: int | None
+    confirmed_product: ProductOut | None
 
 
 class ScanOut(BaseModel):
@@ -98,3 +99,9 @@ class ScanOut(BaseModel):
 
 class ConfirmIn(BaseModel):
     product_id: int
+    # Given when the shopkeeper scanned this product's barcode: the crop is trusted at once.
+    barcode: str | None = None
+
+
+class BarcodeOut(BaseModel):
+    barcode: str

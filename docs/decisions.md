@@ -2,6 +2,14 @@
 
 Each entry: the choice, the alternatives, and why. Newest first.
 
+## D-020: Teach from the review screen, and ask before trusting a barcode
+
+- **Choice:** any packet the app cannot name can be answered on the spot: photograph the barcode, search by name, or add a new product. The packet's crop from the shelf photo becomes the reference, so no second photo is needed. Barcode photos are read on the server with OpenCV. A barcode match shows the product name and waits for one "Yes" before it is saved as a trusted reference. After each answer, only the packets that are still unknown are checked again, using the boxes already found.
+- **Alternatives:** the browser's built-in `BarcodeDetector`; ZXing; saving a barcode match at once; a separate "add product" screen away from the shelf; a full new scan after teaching.
+- **Why:** the browser's reader exists on some Android phones only. ZXing's Python package is blocked by Windows application control on the development laptop, as EasyOCR was. OpenCV misses bars that fill the picture, so the photo gets a margin first; with it, 95 of 96 drawn barcodes were read across eight conditions (close, far, tilted, upright, dim, slightly blurred), none wrongly, and heavily blurred ones were refused. The "Yes" was added after a trial run: the barcode of another product was saved for a Parle-G packet, trusted at once, and turned two more Parle-G packets into confident wrong answers.
+- **Effect:** in a trial on a composite shelf of 8 real product photos with nothing taught, adding Parle-G once made the other two Parle-G packets green and correct. This is one run, not a benchmark.
+- **Not done yet:** undoing a wrong answer, and a test on real barcodes and shelves.
+
 ## D-019: Read the label once per shelf with RapidOCR, and let clear words decide variants
 
 - **Choice:** RapidOCR (PaddleOCR models on ONNX Runtime, Apache-2.0, CPU) reads the whole shelf photo once; each word goes to the smallest packet box around it. The words count as a signal only when they fit one catalogue product clearly: a printed barcode number with a valid check digit, or a name score of at least 80 that leads the runner-up by 5. When the words disagree with the picture, the packet becomes a question with the product named by the words offered first. OCR is off by default (`SHELFSENSE_OCR=rapid` turns it on).

@@ -63,6 +63,16 @@
   font-weight: 700;
 }
 
+.learned {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--sign-soft);
+  border-bottom: 2px solid var(--ink);
+  font-weight: 700;
+}
+
 .sure,
 .retake {
   display: flex;
@@ -157,15 +167,6 @@
   display: flex;
   gap: var(--space-3);
   align-items: flex-start;
-}
-
-.crop {
-  flex-shrink: 0;
-  width: 84px;
-  max-height: 140px;
-  border: var(--border);
-  background-color: var(--paper);
-  background-repeat: no-repeat;
 }
 
 .choices {
@@ -263,6 +264,12 @@
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
 }
 
 .more {

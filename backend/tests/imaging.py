@@ -51,3 +51,21 @@ PRODUCTS = {
 def product_image(name: str) -> np.ndarray:
     colour, brand, size, seed = PRODUCTS[name]
     return packet(colour, brand, size, seed)
+
+
+def ean13_image(code: str, module: int = 4) -> np.ndarray:
+    """A printed EAN-13 barcode on white, for testing the reader."""
+    left = ["0001101", "0011001", "0010011", "0111101", "0100011",
+            "0110001", "0101111", "0111011", "0110111", "0001011"]  # fmt: skip
+    parity = ["LLLLLL", "LLGLGG", "LLGGLG", "LLGGGL", "LGLLGG",
+              "LGGLLG", "LGGGLL", "LGLGLG", "LGLGGL", "LGGLGL"]  # fmt: skip
+    flip = str.maketrans("01", "10")
+    bits = "101"
+    for digit, side in zip(code[1:7], parity[int(code[0])], strict=True):
+        pattern = left[int(digit)]
+        bits += pattern if side == "L" else pattern.translate(flip)[::-1]
+    bits += "01010" + "".join(left[int(d)].translate(flip) for d in code[7:]) + "101"
+    row = np.repeat([255 if b == "0" else 0 for b in bits], module).astype(np.uint8)
+    bars = np.tile(row, (len(row) // 2, 1))
+    bars = np.pad(bars, 20 * module, constant_values=255)
+    return np.repeat(bars[:, :, None], 3, axis=2)

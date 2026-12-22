@@ -46,6 +46,16 @@ class Detector(Protocol):
         ...
 
 
+class FixedBoxes:
+    """Boxes that are already known, to look at the same packets again."""
+
+    def __init__(self, boxes: list[Box]):
+        self.boxes = boxes
+
+    def detect(self, image: np.ndarray) -> list[Box]:
+        return list(self.boxes)
+
+
 def iou(a: Box, b: Box) -> float:
     ix = max(0.0, min(a.x2, b.x2) - max(a.x1, b.x1))
     iy = max(0.0, min(a.y2, b.y2) - max(a.y1, b.y1))

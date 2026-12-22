@@ -44,6 +44,13 @@ export interface Product {
   units_per_pack: number
 }
 
+export interface NewProduct {
+  brand: string
+  product: string
+  size: string | null
+  barcode: string | null
+}
+
 export interface Shop {
   id: number
   name: string
@@ -95,6 +102,7 @@ export interface ScanItem {
   options: Product[]
   reasons: string[]
   confirmed_product_id: number | null
+  confirmed_product: Product | null
 }
 
 export interface Scan {
@@ -152,17 +160,33 @@ export const api = {
   getScan: (shopId: number, scanId: number) => request<Scan>(`/shops/${shopId}/scans/${scanId}`),
   scanImageUrl: (shopId: number, scanId: number) =>
     `${BASE}/shops/${shopId}/scans/${scanId}/image`,
-  confirmItem: (shopId: number, scanId: number, itemId: number, productId: number) =>
+  confirmItem: (shopId: number, scanId: number, itemId: number, productId: number, barcode?: string) =>
     request<ScanItem>(`/shops/${shopId}/scans/${scanId}/items/${itemId}/confirm`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ product_id: productId }),
+      body: JSON.stringify({ product_id: productId, barcode }),
     }),
-  saveCounts: (shopId: number, scanId: number, hidden: Record<number, number>) =>
+  saveCounts: (shopId: number, scanId: number, hidden: Record<number, number>, skip: number[]) =>
     request<StockEvent[]>(`/shops/${shopId}/scans/${scanId}/counts`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ hidden }),
+      body: JSON.stringify({ hidden, skip }),
+    }),
+  recheckScan: (shopId: number, scanId: number) =>
+    request<Scan>(`/shops/${shopId}/scans/${scanId}/recheck`, { method: 'POST' }),
+  readBarcode: (photo: Blob) => {
+    const form = new FormData()
+    form.append('image', photo, 'barcode.jpg')
+    return request<{ barcode: string }>('/barcodes/read', { method: 'POST', body: form })
+  },
+  productByBarcode: (code: string) => request<Product>(`/products/barcode/${code}`),
+  searchProducts: (query: string, limit: number) =>
+    request<{ product: Product }[]>(`/products?q=${encodeURIComponent(query)}&limit=${limit}`),
+  createProduct: (product: NewProduct) =>
+    request<Product>('/products', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(product),
     }),
 }
 

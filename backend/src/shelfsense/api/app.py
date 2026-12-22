@@ -34,8 +34,9 @@ from .. import __version__
 from ..catalogue import barcodes
 from ..catalogue.io import load_catalogue
 from ..catalogue.models import Product
-from ..recognition.decision import Thresholds
-from ..recognition.detection import Box, crop
+from ..recognition.barcode_photo import read_barcode
+from ..recognition.decision import Level, Thresholds
+from ..recognition.detection import Box, Detector, FixedBoxes, crop
 from ..recognition.index import RefStatus
 from ..recognition.ocr import TextMatcher
 from ..recognition.shelf import ShelfRecognizer
@@ -51,6 +52,7 @@ from .db import (
     session_factory,
 )
 from .schemas import (
+    BarcodeOut,
     BoxOut,
     ConfirmIn,
     ImportResult,
@@ -287,6 +289,14 @@ def create_app(
             raise HTTPException(status.HTTP_404_NOT_FOUND, "product not found")
         return product_out(row)
 
+    @app.post("/barcodes/read", response_model=BarcodeOut)
+    async def read_barcode_photo(image: UploadFile = File(...)):
+        """The barcode number on a photo, whether or not the product is known."""
+        code = read_barcode(await read_image(image))
+        if code is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "no readable barcode in the photo")
+        return BarcodeOut(barcode=code)
+
     @app.get("/products/{product_id}", response_model=ProductOut)
     def read_product(product_id: int, session: Session = Depends(get_session)):
         return product_out(get_product(session, product_id))
@@ -358,13 +368,14 @@ def create_app(
                 options=[p(o) for o in i.options],
                 reasons=i.reasons,
                 confirmed_product_id=i.confirmed_product_id,
+                confirmed_product=p(i.confirmed_product_id),
             )
             for i in scan.items
         ]
         counts = Counter(
             i.confirmed_product_id or i.product_id
             for i in scan.items
-            if (i.confirmed_product_id or i.product_id) and i.level in ("green", "yellow")
+            if i.confirmed_product_id or (i.product_id and i.level in ("green", "yellow"))
         )
         return ScanOut(
             id=scan.id,
@@ -378,21 +389,15 @@ def create_app(
             levels=dict(Counter(i.level for i in scan.items)),
         )
 
-    @app.post("/shops/{shop_id}/scans", response_model=ScanOut, status_code=status.HTTP_201_CREATED)
-    async def scan_shelf(
-        shop_id: int, image: UploadFile = File(...), session: Session = Depends(get_session)
-    ):
-        """Recognise every packet on a shelf photo."""
-        get_shop(session, shop_id)
-        picture = await read_image(image)
+    def make_recognizer(session: Session, shop_id: int, detector: Detector) -> ShelfRecognizer:
         v = vision()
         shop_state = cache().get(session, shop_id)
         matcher = None
         if v.reader is not None:
             products, ids = catalogue_index(session)
             matcher = TextMatcher(products, key_of=lambda p: str(ids[p.key]))
-        recognizer = ShelfRecognizer(
-            v.detector,
+        return ShelfRecognizer(
+            detector,
             v.embedder,
             shop_state.index,
             shop_state.images,
@@ -401,6 +406,15 @@ def create_app(
             reader=v.reader,
             matcher=matcher,
         )
+
+    @app.post("/shops/{shop_id}/scans", response_model=ScanOut, status_code=status.HTTP_201_CREATED)
+    async def scan_shelf(
+        shop_id: int, image: UploadFile = File(...), session: Session = Depends(get_session)
+    ):
+        """Recognise every packet on a shelf photo."""
+        get_shop(session, shop_id)
+        picture = await read_image(image)
+        recognizer = make_recognizer(session, shop_id, vision().detector)
         started = time.perf_counter()
         report = recognizer.recognize(picture)
         duration = (time.perf_counter() - started) * 1000
@@ -461,13 +475,44 @@ def create_app(
         if item is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "item not found")
         product = get_product(session, body.product_id)
+        known = RefStatus.PENDING, "scan"
+        if body.barcode is not None:
+            if not barcodes.is_valid(body.barcode):
+                raise HTTPException(status.HTTP_400_BAD_REQUEST, "invalid barcode check digit")
+            if product.barcode != barcodes.normalize(body.barcode):
+                raise HTTPException(status.HTTP_409_CONFLICT, "barcode is for another product")
+            known = RefStatus.TRUSTED, "barcode"
         item.confirmed_product_id = product.id
         session.commit()
         picture = media.load(scan.image_path)
         if picture is not None:
             piece = crop(picture, Box(item.x1, item.y1, item.x2, item.y2))
-            add_reference(session, shop_id, product, piece, RefStatus.PENDING, "scan")
+            add_reference(session, shop_id, product, piece, *known)
         return next(i for i in scan_out(scan, session).items if i.id == item_id)
+
+    @app.post("/shops/{shop_id}/scans/{scan_id}/recheck", response_model=ScanOut)
+    def recheck_scan(shop_id: int, scan_id: int, session: Session = Depends(get_session)):
+        """Look again at the not-taught packets, after the shop has taught something new.
+
+        One lesson can then answer for every other packet of that product on the
+        shelf. Boxes stay as they are, and answers already given are not touched.
+        """
+        scan = get_scan(session, shop_id, scan_id)
+        waiting = [i for i in scan.items if i.level == "red" and i.confirmed_product_id is None]
+        picture = media.load(scan.image_path)
+        if waiting and picture is not None:
+            boxes = FixedBoxes([Box(i.x1, i.y1, i.x2, i.y2) for i in waiting])
+            report = make_recognizer(session, shop_id, boxes).recognize(picture)
+            for item, found in zip(waiting, report.items, strict=True):
+                if found.level is Level.RED:
+                    continue  # nothing new to say; keep the earlier guess
+                item.level = found.level.value
+                item.product_id = int(found.product_key) if found.product_key else None
+                item.similarity = found.similarity
+                item.options = [int(o) for o in found.options]
+                item.reasons = found.reasons
+            session.commit()
+        return scan_out(scan, session)
 
     register_stock_routes(app, get_session, get_shop, get_product)
     return app

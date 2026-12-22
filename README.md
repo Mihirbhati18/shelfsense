@@ -31,6 +31,7 @@ shelf photo
 ### Built
 
 - **Phone web app (React PWA)**: camera with light, blur and motion checks, review screen, order slips with a WhatsApp message, stock list
+- **Teaching from the phone**: tap an unknown packet and say what it is by photographing its barcode, searching by name, or adding a new product; the app then looks again at the rest of the shelf, so one answer can name its neighbours
 - **Label reading (OCR)**: reads the shelf once, shares the words out to packets, and uses them only when they clearly fit one product; tells look-alike variants apart and suggests products the shop has not taught yet
 - **Stock without billing**: stock estimated from counts and deliveries with an EWMA sales rate and a calibrated range; daily order list by lead time, pack size and priority, grouped by distributor, with a ready-to-send WhatsApp message; "not moving" items; flags for unrecorded deliveries
 - **REST API (FastAPI)**: shops, catalogue (search, CSV import, barcode lookup), teaching by barcode or choice, shelf scans, item confirmation that teaches the shop; request timing header on every response
@@ -47,7 +48,6 @@ shelf photo
 
 ### Planned
 
-- Teaching a new product from the phone
 - A live stock page the shop can share with customers
 - Export of the shop's own product catalogue
 - A vision-language model for products with no reference
@@ -104,9 +104,12 @@ docker compose up --build
 | GET | `/products?q=` | Search the catalogue with OCR-style text |
 | POST | `/products/import` | Import a catalogue CSV |
 | GET | `/products/barcode/{code}` | Look up by barcode (check digit verified) |
+| POST | `/products` | Add a product to the catalogue |
+| POST | `/barcodes/read` | Read the barcode number from a photo |
 | POST | `/shops/{id}/references` | Teach a product from a photo, by barcode (trusted) or product id (pending) |
 | POST | `/shops/{id}/scans` | Recognise and count every packet on a shelf photo |
-| POST | `/shops/{id}/scans/{scan}/items/{item}/confirm` | Confirm an item; its crop teaches the shop |
+| POST | `/shops/{id}/scans/{scan}/items/{item}/confirm` | Confirm an item; its crop teaches the shop (trusted at once when its barcode is given) |
+| POST | `/shops/{id}/scans/{scan}/recheck` | Look again at the not-taught packets after teaching |
 
 ## Results
 
@@ -200,7 +203,7 @@ The test set is small: one query is about 3 points.
 
 ## Tests
 
-212 backend tests, 98% line coverage, plus 31 frontend tests. CI runs lint, format check and tests on SQLite, the API and migration tests again on PostgreSQL, and builds and smoke-tests the Docker image. Tests that need PyTorch, model weights or the local photo set (CLIP, OWLv2) run on the development machine and are skipped in CI.
+221 backend tests, 98% line coverage, plus 39 frontend tests. CI runs lint, format check and tests on SQLite, the API and migration tests again on PostgreSQL, and builds and smoke-tests the Docker image. Tests that need PyTorch, model weights or the local photo set (CLIP, OWLv2) run on the development machine and are skipped in CI.
 
 ```bash
 cd backend
@@ -219,6 +222,8 @@ ruff check src tests scripts
 - Counts are *visible* packets; packets hidden behind the front row are not counted.
 - 4 to 6 s per shelf photo with label reading on a laptop GPU; the phone sends photos to a server.
 - Label reading handles Latin letters only, and has not been re-measured on real shelf photos.
+- Barcode reading has been tested on drawn barcodes only (tilted, dim, noisy, slightly blurred), not on real packets; strong blur is not read, and the number can be typed instead.
+- A wrong answer given while teaching cannot be undone from the app yet.
 - The API has no authentication yet, so it is for local use only.
 - Reference search runs in memory per shop; pgvector search for a shared library across shops is planned.
 - The sample catalogue uses synthetic in-store barcodes (prefix 2xx), not real product barcodes.
