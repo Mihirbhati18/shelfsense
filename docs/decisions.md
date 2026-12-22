@@ -2,6 +2,15 @@
 
 Each entry: the choice, the alternatives, and why. Newest first.
 
+## D-021: Undo removes the lesson, not only the answer
+
+- **Choice:** each reference remembers the packet it was cut from. Undoing an answer deletes the references and pictures that packet taught, then recognises every packet still waiting for an answer again. Changing an answer replaces its lesson. Saving a count again replaces the earlier count from the same photo. Undo works per packet, or for all packets given the same product at once.
+- **Alternatives:** clear only the answer; mark the reference as quarantined and keep it; undo just the last action.
+- **Why:** the harm in a wrong answer is what it teaches. In the trial behind D-020, one wrong barcode turned two neighbours green, and "Confirm all" would then teach the mistake twice more. Clearing the answer alone would leave all three wrong references in use. A quarantined picture has no later use here, so it is deleted.
+- **Effect:** the same mistake was replayed in the app with the real models: three Parle-G packets saved as Sprite and counted. "Undo all 3" returned them to "not taught yet", removed the three pictures, and saving again removed Sprite from the stock.
+- **Also fixed:** a re-check now uses every box on the shelf, not only the waiting ones, so an answered packet keeps its own label words where boxes overlap.
+- **Limits:** references made before migration 0003 have no link to their packet and cannot be found by undo.
+
 ## D-020: Teach from the review screen, and ask before trusting a barcode
 
 - **Choice:** any packet the app cannot name can be answered on the spot: photograph the barcode, search by name, or add a new product. The packet's crop from the shelf photo becomes the reference, so no second photo is needed. Barcode photos are read on the server with OpenCV. A barcode match shows the product name and waits for one "Yes" before it is saved as a trusted reference. After each answer, only the packets that are still unknown are checked again, using the boxes already found.
