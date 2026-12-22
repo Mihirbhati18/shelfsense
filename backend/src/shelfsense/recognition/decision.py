@@ -108,8 +108,9 @@ def decide(signals: Signals, thresholds: Thresholds | None = None) -> Verdict:
 
     options = _unique([candidate, *conflicts])
     if conflicts:
-        # Exact-print evidence outranks overall look when they disagree.
-        best = s.keypoint_key or candidate
+        # The words tell variants apart when the design is shared (D-019), and
+        # exact print outranks overall look.
+        best = text_key or s.keypoint_key or candidate
         return Verdict(
             Level.YELLOW,
             best,
