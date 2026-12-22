@@ -20,12 +20,15 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from shelfsense.catalogue.io import load_catalogue  # noqa: E402
+from shelfsense.catalogue.search import CatalogueIndex  # noqa: E402
 from shelfsense.recognition.augment import shelf_augment  # noqa: E402
 from shelfsense.recognition.clip_embedder import ClipEmbedder  # noqa: E402
 from shelfsense.recognition.composite import compose_shelf, score_detection  # noqa: E402
 from shelfsense.recognition.decision import Thresholds  # noqa: E402
 from shelfsense.recognition.index import ReferenceIndex, RefStatus  # noqa: E402
 from shelfsense.recognition.keypoints import KeypointVerifier  # noqa: E402
+from shelfsense.recognition.ocr import RapidOcrReader, TextMatcher  # noqa: E402
 from shelfsense.recognition.owl_detector import OwlDetector  # noqa: E402
 from shelfsense.recognition.shelf import ShelfRecognizer  # noqa: E402
 
@@ -40,7 +43,14 @@ def main() -> None:
     parser.add_argument("--shelves", type=int, default=6)
     parser.add_argument("--per-shelf", type=int, default=10)
     parser.add_argument("--save", help="folder to save annotated shelves")
+    parser.add_argument("--catalogue", help="CSV whose image_file is the folder; turns OCR on")
     args = parser.parse_args()
+
+    reader = matcher = None
+    if args.catalogue:
+        products = load_catalogue(args.catalogue).products
+        matcher = TextMatcher(CatalogueIndex(products), key_of=lambda p: p.image_file)
+        reader = RapidOcrReader()
 
     refs, items = {}, {}
     for i, folder in enumerate(sorted(p for p in Path(args.dataset).iterdir() if p.is_dir())):
@@ -60,6 +70,8 @@ def main() -> None:
         refs,
         KeypointVerifier("sift"),
         Thresholds(image_high=0.85, image_low=0.6),
+        reader=reader,
+        matcher=matcher,
     )
 
     rng = np.random.default_rng(0)

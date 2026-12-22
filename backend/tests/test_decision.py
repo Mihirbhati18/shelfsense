@@ -85,7 +85,16 @@ def test_text_conflict_asks_to_look_again():
         )
     )
     assert verdict.level is Level.YELLOW
-    assert set(verdict.options) == {"maggi-masala", "maggi-atta"}
+    # Variants can share one design, so the words are offered first.
+    assert verdict.options == ["maggi-atta", "maggi-masala"]
+
+
+def test_text_turns_a_weak_picture_into_a_question():
+    verdict = decide(
+        Signals(image_key="surf", image_similarity=0.7, text_key="surf", text_score=90)
+    )
+    assert verdict.level is Level.YELLOW
+    assert verdict.reasons == ["text"]
 
 
 def test_weak_text_is_ignored():

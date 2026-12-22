@@ -37,6 +37,7 @@ from ..catalogue.models import Product
 from ..recognition.decision import Thresholds
 from ..recognition.detection import Box, crop
 from ..recognition.index import RefStatus
+from ..recognition.ocr import TextMatcher
 from ..recognition.shelf import ShelfRecognizer
 from .config import Settings
 from .db import (
@@ -386,8 +387,19 @@ def create_app(
         picture = await read_image(image)
         v = vision()
         shop_state = cache().get(session, shop_id)
+        matcher = None
+        if v.reader is not None:
+            products, ids = catalogue_index(session)
+            matcher = TextMatcher(products, key_of=lambda p: str(ids[p.key]))
         recognizer = ShelfRecognizer(
-            v.detector, v.embedder, shop_state.index, shop_state.images, v.verifier, Thresholds()
+            v.detector,
+            v.embedder,
+            shop_state.index,
+            shop_state.images,
+            v.verifier,
+            Thresholds(),
+            reader=v.reader,
+            matcher=matcher,
         )
         started = time.perf_counter()
         report = recognizer.recognize(picture)

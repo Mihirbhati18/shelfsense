@@ -17,6 +17,7 @@ from ..recognition.detection import Box, Detector
 from ..recognition.embeddings import ClassicalEmbedder, Embedder
 from ..recognition.index import ReferenceIndex, RefStatus
 from ..recognition.keypoints import KeypointVerifier
+from ..recognition.ocr import RapidOcrReader, TextReader
 from .config import Settings
 from .db import ProductRow, ReferenceRow
 from .schemas import ProductOut
@@ -36,6 +37,7 @@ class Vision:
     detector: Detector
     verifier: KeypointVerifier | None
     model_name: str
+    reader: TextReader | None = None
 
 
 def load_vision(settings: Settings) -> Vision:
@@ -55,7 +57,8 @@ def load_vision(settings: Settings) -> Vision:
     else:
         detector = WholeImageDetector()
     verifier = None if settings.keypoints == "none" else KeypointVerifier(settings.keypoints)
-    return Vision(embedder, detector, verifier, model_name)
+    reader = RapidOcrReader() if settings.ocr == "rapid" else None
+    return Vision(embedder, detector, verifier, model_name, reader)
 
 
 # ---------------------------------------------------------------- products

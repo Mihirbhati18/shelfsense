@@ -33,6 +33,17 @@ vision = [
     "torch>=2.2",
     "transformers>=4.45",
 ]
+# Label reading. Then: pip install --no-deps rapidocr-onnxruntime==1.4.4
+# (its own requirements pull in opencv-python, which clashes with the headless build).
+ocr = [
+    "onnxruntime>=1.17",
+    "pillow>=10.0",
+    "pyclipper>=1.3",
+    "pyyaml>=6.0",
+    "shapely>=2.0",
+    "six>=1.16",
+    "tqdm>=4.66",
+]
 dev = [
     "httpx>=0.27",
     "pytest>=8.0",

@@ -2,6 +2,14 @@
 
 Each entry: the choice, the alternatives, and why. Newest first.
 
+## D-019: Read the label once per shelf with RapidOCR, and let clear words decide variants
+
+- **Choice:** RapidOCR (PaddleOCR models on ONNX Runtime, Apache-2.0, CPU) reads the whole shelf photo once; each word goes to the smallest packet box around it. The words count as a signal only when they fit one catalogue product clearly: a printed barcode number with a valid check digit, or a name score of at least 80 that leads the runner-up by 5. When the words disagree with the picture, the packet becomes a question with the product named by the words offered first. OCR is off by default (`SHELFSENSE_OCR=rapid` turns it on).
+- **Alternatives:** EasyOCR; reading every packet crop separately; no OCR.
+- **Why:** on 62 product photos, an early version found the right product first on 64.5% with RapidOCR and 46.8% with EasyOCR. EasyOCR was faster (95 ms against 509 ms) but could not be re-measured with the final matcher, because Windows application control blocks one of its files on the development laptop. With the final matcher RapidOCR decides on 26 of 62 photos and is right on all 26; the rest stay undecided, mostly packs that show only a brand such as "Sprite". Reading 10 packets one by one took 6.2 s per shelf; reading the shelf once took 1.5 s, with 9 of 40 packets decided against 10, all correct, and the time does not grow with the number of packets.
+- **Effect:** on composite shelves, packets named correctly rose from 61.7% to 66.7% and correct green answers from 14 to 20, with the one wrong green unchanged. Scans take 4.2 to 6.4 s instead of 2.6 to 3.0 s.
+- **Not shown yet:** the Robin Starch / Robin Stysel mix-up that motivated this is covered by a unit test with simulated words, not by a repeat of the real shelf photo.
+
 ## D-018: Say "not taught yet" instead of guessing
 
 - **Choice:** a packet that only has a middling picture match (no exact-print match, no label text, picture below the "high" threshold) is red, "not taught yet", with the best guess kept as a one-tap "Is it ...?". If the print clearly matches a taught product but no size or variant wins (Maggi 70 g and 140 g share one design), it stays yellow. Red packets are never counted until the shopkeeper says what they are.

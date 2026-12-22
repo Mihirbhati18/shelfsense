@@ -5,7 +5,7 @@
 [![CI](https://github.com/Mihirbhati18/shelfsense/actions/workflows/ci.yml/badge.svg)](https://github.com/Mihirbhati18/shelfsense/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> Status: **phase 5 of 7**: shelf recognition, REST API, database, and stock estimation with a daily reorder list. The phone app comes next. Everything under "Built" works today; everything under "Planned" does not exist yet.
+> Status: shelf recognition, label reading, REST API, stock estimation with a daily reorder list, and the phone web app are built. It has not been tested in a real shop yet. Everything under "Built" works today; everything under "Planned" does not exist yet.
 
 ## Who it is for
 
@@ -21,6 +21,7 @@ shelf photo
   -> fingerprint        CLIP embeddings
   -> match              nearest references of this shop (retrieval, no training)
   -> check exact print  SIFT keypoints + RANSAC, winner must beat runner-up by 1.3x
+  -> read the label     RapidOCR (optional), matched to one catalogue product or none
   -> decide             green only if two independent signals agree on a trusted reference
   -> count              visible packets per product
 ```
@@ -29,6 +30,8 @@ shelf photo
 
 ### Built
 
+- **Phone web app (React PWA)**: camera with light, blur and motion checks, review screen, order slips with a WhatsApp message, stock list
+- **Label reading (OCR)**: reads the shelf once, shares the words out to packets, and uses them only when they clearly fit one product; tells look-alike variants apart and suggests products the shop has not taught yet
 - **Stock without billing**: stock estimated from counts and deliveries with an EWMA sales rate and a calibrated range; daily order list by lead time, pack size and priority, grouped by distributor, with a ready-to-send WhatsApp message; "not moving" items; flags for unrecorded deliveries
 - **REST API (FastAPI)**: shops, catalogue (search, CSV import, barcode lookup), teaching by barcode or choice, shelf scans, item confirmation that teaches the shop; request timing header on every response
 - **Database**: SQLAlchemy 2.0 models with Alembic migrations; SQLite locally, PostgreSQL (pgvector image) verified in CI; Docker image and compose stack
@@ -44,15 +47,17 @@ shelf photo
 
 ### Planned
 
-- OCR on crops, and a vision-language model for products with no reference
+- Teaching a new product from the phone
+- A live stock page the shop can share with customers
+- Export of the shop's own product catalogue
+- A vision-language model for products with no reference
 - pgvector similarity search for the shared reference library across shops
-- A mobile-first PWA with a smart camera
 - A small fast detector trained on OWLv2's detections (knowledge distillation) if speed requires it
 
 ## Tech stack
 
-Python 3.10 · FastAPI · SQLAlchemy · Alembic · PostgreSQL · SQLite · Docker · PyTorch · Hugging Face Transformers (OWLv2) · OpenCLIP · OpenCV · NumPy · pandas · pydantic · RapidFuzz · pytest · Ruff · GitHub Actions
-(Planned: pgvector search, React PWA)
+Python 3.10 · FastAPI · SQLAlchemy · Alembic · PostgreSQL · SQLite · Docker · PyTorch · Hugging Face Transformers (OWLv2) · OpenCLIP · RapidOCR (ONNX Runtime) · OpenCV · NumPy · pandas · pydantic · RapidFuzz · pytest · Ruff · GitHub Actions · React · TypeScript · Vite · Vitest
+(Planned: pgvector search)
 
 ## Quick start
 
@@ -69,6 +74,11 @@ shelfsense search ../data/sample_catalogue.csv "MAGG1 ATTA 80g"
 pip install -e ".[vision]"
 shelfsense evaluate PATH/TO/IMAGES --embedder baseline clip fusion --keypoints sift
 python scripts/evaluate_shelf.py PATH/TO/IMAGES --shelves 6 --per-shelf 10
+
+# Label reading (optional; set SHELFSENSE_OCR=rapid to use it in the API)
+pip install -e ".[ocr]"
+pip install --no-deps rapidocr-onnxruntime==1.4.4
+python scripts/evaluate_shelf.py PATH/TO/IMAGES --catalogue ../data/eval_catalogue.csv
 ```
 
 `PATH/TO/IMAGES` holds one folder per product with two or more photos; see [data/README.md](data/README.md).
@@ -106,19 +116,34 @@ All results below were measured on an NVIDIA RTX 3050 Laptop GPU (4 GB). Product
 
 Shelf composites: 6 shelves, 10 packets each (60 packets), built by placing real photos of 32 Indian products on a generated shelf, so every packet's position and identity is known. References are a *different* photo of each product.
 
+| Measure | Pictures only | With label reading |
+| --- | --- | --- |
+| Packets found (packet-in-tile recall) | **100%** (60 / 60) | same |
+| Detection precision (packet-in-tile) | **92.3%** | same |
+| Detection, strict IoU 0.5 (recall / precision) | 78.3% / 72.3% | same |
+| Packets named correctly (green or yellow) | 61.7% (37 / 60) | **66.7%** (40 / 60) |
+| Right product named or offered first (incl. red "Is it ...?") | 75.0% (45 / 60) | 75.0% (45 / 60) |
+| Auto-accepted (green) and correct | 14 of 15 | **20 of 21** |
+| Time per shelf photo (mean, repeated runs) | 2.6 to 3.0 s | 4.2 to 6.4 s |
+
+How to read this: each true box is a whole photo tile, background included, while the detector boxes only the packet inside it, so strict IoU matching counts many good boxes as misses; packet-in-tile matching is the fairer measure and both are reported. Composites contain real packaging but not real shelf clutter, so real shelf photos will score lower. Label reading adds correct automatic answers but does not fix the one wrong one. Since D-018, a packet with only a middling picture match is red ("not taught yet") with its best guess offered as one tap, so "named correctly" is lower than the 75.0% of the old rule while the right product is still offered first as often.
+
+### Reading labels
+
+62 photos of the same 32 products, searched in a catalogue of those 32. Reproduce with `scripts/evaluate_ocr.py`.
+
 | Measure | Result |
 | --- | --- |
-| Packets found (packet-in-tile recall) | **100%** (60 / 60) |
-| Detection precision (packet-in-tile) | **92.3%** |
-| Detection, strict IoU 0.5 (recall / precision) | 78.3% / 72.3% |
-| Packets named correctly (green or yellow) | **61.7%** (37 / 60) |
-| Right product named or offered first (incl. red "Is it ...?") | **75.0%** (45 / 60) |
-| Auto-accepted (green) and correct | 14 of 15 |
-| Time per shelf photo | 2.6 s mean, 2.7 s max |
+| Some text read | 91.9% |
+| Right product first / in the top 3 | 66.1% / 79.0% |
+| Words clear enough to decide | 41.9% (26 / 62) |
+| Right when it decided | **26 of 26** |
 
-How to read this: each true box is a whole photo tile, background included, while the detector boxes only the packet inside it, so strict IoU matching counts many good boxes as misses; packet-in-tile matching is the fairer measure and both are reported. Composites contain real packaging but not real shelf clutter, so real shelf photos will score lower. Of 15 auto-accepted packets, one was wrong. Since D-018, a packet with only a middling picture match is red ("not taught yet") with its best guess offered as one tap, so "named correctly" is lower than the 75.0% of the old rule while the right product is still offered first as often.
+Most undecided photos show only a brand ("Sprite"), which fits every size. One Lay's catalogue name was corrected after reading its pack.
 
 ### Real shelf photos (found online)
+
+Measured before label reading was added.
 
 Two shelf photos found online (not stored in this repository; low-resolution screenshots, about 700 x 425 and 360 x 355 pixels). One packet per brand was taught by cropping it from the photo, the 32 Indian products stayed in the index as distractors, and the whole shelf was recognised. The taught packets themselves are excluded from these counts.
 
@@ -130,7 +155,7 @@ Two shelf photos found online (not stored in this repository; low-resolution scr
 | Wrong auto-accepts (green) | 2 of 5: Robin Stysel taken for the taught Robin Starch (same design, one word differs) | 0 of 3 |
 | Time per photo | 10.5 s | 13.1 s |
 
-What this shows: teach-once-find-the-rest works for distinct packs; look-alike variants need the words on the pack read (OCR); far, small items need higher-resolution photos or tiled detection. Two photos are a spot check, not a benchmark.
+What this shows: teach-once-find-the-rest works for distinct packs; look-alike variants need the words on the pack, which is why label reading was added; far, small items need higher-resolution photos or tiled detection. Two photos are a spot check, not a benchmark.
 
 ### Stock and reordering (simulated)
 
@@ -175,7 +200,7 @@ The test set is small: one query is about 3 points.
 
 ## Tests
 
-192 tests, 98% line coverage. CI runs lint, format check and tests on SQLite, the API and migration tests again on PostgreSQL, and builds and smoke-tests the Docker image. Tests that need PyTorch, model weights or the local photo set (CLIP, OWLv2) run on the development machine and are skipped in CI.
+212 backend tests, 98% line coverage, plus 31 frontend tests. CI runs lint, format check and tests on SQLite, the API and migration tests again on PostgreSQL, and builds and smoke-tests the Docker image. Tests that need PyTorch, model weights or the local photo set (CLIP, OWLv2) run on the development machine and are skipped in CI.
 
 ```bash
 cd backend
@@ -192,14 +217,15 @@ ruff check src tests scripts
 
 - Not yet tested on real, cluttered shelf photos with labels; composites are the closest measured setting.
 - Counts are *visible* packets; packets hidden behind the front row are not counted.
-- 3.7 s per shelf photo on a laptop GPU; a phone would send photos to a server.
-- No OCR or phone app yet (see "Planned"); the API has no authentication yet, so it is for local use only.
+- 4 to 6 s per shelf photo with label reading on a laptop GPU; the phone sends photos to a server.
+- Label reading handles Latin letters only, and has not been re-measured on real shelf photos.
+- The API has no authentication yet, so it is for local use only.
 - Reference search runs in memory per shop; pgvector search for a shared library across shops is planned.
 - The sample catalogue uses synthetic in-store barcodes (prefix 2xx), not real product barcodes.
 
 ## License
 
-[MIT](LICENSE). Models used: OWLv2 and CLIP (Apache-2.0 / MIT licensed weights), downloaded at runtime.
+[MIT](LICENSE). Models used: OWLv2 and CLIP (Apache-2.0 / MIT licensed weights), downloaded at runtime; RapidOCR (Apache-2.0), installed separately.
 
 ## Author
 

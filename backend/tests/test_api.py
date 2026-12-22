@@ -172,3 +172,38 @@ def test_scan_photo_is_served(client, catalogue, shop):
     assert photo.headers["content-type"] == "image/jpeg"
     assert photo.content[:2] == b"\xff\xd8"  # JPEG start marker
     assert client.get(f"/shops/{shop['id']}/scans/999/image").status_code == 404
+
+
+def test_label_text_suggests_a_product_the_shop_has_not_taught(tmp_path, detector):
+    from fastapi.testclient import TestClient
+
+    from shelfsense.api.app import create_app
+    from shelfsense.api.config import Settings
+    from shelfsense.api.services import Vision
+    from shelfsense.recognition.embeddings import ClassicalEmbedder
+    from shelfsense.recognition.ocr import Word
+
+    class Reader:
+        def read(self, image):
+            return [Word("Dettol Handwash 200 ml", 0.95, 5, 5, 60, 20)]
+
+    settings = Settings(
+        database_url=f"sqlite:///{tmp_path / 'ocr.db'}", media_dir=tmp_path / "media", ocr="rapid"
+    )
+
+    def vision(_settings):
+        return Vision(ClassicalEmbedder(), detector, None, "classical-v1", Reader())
+
+    with TestClient(create_app(settings, vision_factory=vision)) as c:
+        product = c.post(
+            "/products", json={"brand": "Dettol", "product": "Handwash", "size": "200 ml"}
+        ).json()
+        shop = c.post("/shops", json={"name": "Ramesh Kirana"}).json()
+        scan = c.post(
+            f"/shops/{shop['id']}/scans",
+            files={"image": ("s.jpg", jpeg(product_image("surf")), "image/jpeg")},
+        ).json()
+    item = scan["items"][0]
+    assert item["level"] == "yellow"
+    assert item["product"]["id"] == product["id"]
+    assert item["reasons"] == ["suggested from label text"]

@@ -1,7 +1,8 @@
 """End-to-end shelf recognition: photo in, recognised and counted products out.
 
 detect packets -> crop -> embed -> nearest references
--> exact-print re-rank (keypoints) -> decide green / yellow / red -> count
+-> exact-print re-rank (keypoints) -> read the label (OCR, optional)
+-> decide green / yellow / red -> count
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from .detection import Box, Detector, crop
 from .embeddings import Embedder
 from .index import ReferenceIndex
 from .keypoints import KeypointVerifier
+from .ocr import TextMatch, TextMatcher, TextReader, label_text, words_by_box
 
 
 @dataclass
@@ -53,6 +55,8 @@ class ShelfRecognizer:
         thresholds: Thresholds | None = None,
         rerank_top: int = 5,
         max_options: int = 3,
+        reader: TextReader | None = None,
+        matcher: TextMatcher | None = None,
     ):
         self.detector = detector
         self.embedder = embedder
@@ -62,6 +66,14 @@ class ShelfRecognizer:
         self.thresholds = thresholds or Thresholds()
         self.rerank_top = rerank_top
         self.max_options = max_options
+        self.reader = reader
+        self.matcher = matcher
+
+    def _read_labels(self, image: np.ndarray, boxes: list[Box]) -> list[TextMatch | None]:
+        if self.reader is None or self.matcher is None:
+            return [None] * len(boxes)
+        texts = [label_text(w) for w in words_by_box(self.reader.read(image), boxes)]
+        return [self.matcher.match(t) if t else None for t in texts]
 
     def recognize(self, image: np.ndarray) -> ShelfReport:
         boxes = self.detector.detect(image)
@@ -69,16 +81,17 @@ class ShelfRecognizer:
             return ShelfReport()
         crops = [crop(image, b) for b in boxes]
         vectors = self.embedder.embed(crops)
+        labels = self._read_labels(image, boxes)
 
         report = ShelfReport()
-        for box, piece, vector in zip(boxes, crops, vectors, strict=True):
+        for box, piece, vector, label in zip(boxes, crops, vectors, labels, strict=True):
             hits = self.index.search(vector, top_k=self.rerank_top)
-            if not hits:
+            if not hits and label is None:
                 report.items.append(ShelfItem(box, None, Level.RED, 0.0, [], ["no references"]))
                 continue
-            top = hits[0]
+            top = hits[0] if hits else None
             keypoint_key, print_seen = None, False
-            if self.verifier is not None:
+            if self.verifier is not None and hits:
                 candidates = {
                     h.product_key: self.reference_images[h.product_key]
                     for h in hits
@@ -89,11 +102,14 @@ class ShelfRecognizer:
                 print_seen = match.inliers >= self.verifier.min_inliers
             verdict = decide(
                 Signals(
-                    image_key=top.product_key,
-                    image_similarity=top.similarity,
-                    reference_status=top.status,
+                    image_key=top.product_key if top else None,
+                    image_similarity=top.similarity if top else 0.0,
+                    reference_status=top.status if top else None,
                     keypoint_key=keypoint_key,
                     print_seen=print_seen,
+                    text_key=label.key if label and label.via == "name" else None,
+                    text_score=label.score if label else 0.0,
+                    barcode_key=label.key if label and label.via == "barcode" else None,
                 ),
                 self.thresholds,
             )
@@ -106,7 +122,7 @@ class ShelfRecognizer:
                     box,
                     verdict.product_key,
                     verdict.level,
-                    round(top.similarity, 3),
+                    round(top.similarity, 3) if top else 0.0,
                     options,
                     verdict.reasons,
                 )
