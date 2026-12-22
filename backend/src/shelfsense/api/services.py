@@ -123,6 +123,10 @@ class MediaStore:
             return None
         return cv2.imdecode(np.frombuffer(path.read_bytes(), np.uint8), cv2.IMREAD_COLOR)
 
+    def delete(self, relative: str) -> None:
+        if relative:
+            (self.root / relative).unlink(missing_ok=True)
+
 
 def decode_image(data: bytes) -> np.ndarray | None:
     if not data:

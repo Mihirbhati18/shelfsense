@@ -56,7 +56,7 @@ Reorder alerts fire when days of stock left is at most the distributor's deliver
 | `app.py` | FastAPI routes; timing middleware |
 | `../migrations/` | Alembic schema migrations |
 
-Teaching stores the crop on disk and its embedding in the database, then invalidates the shop's cached index. A scan runs the shelf recognizer against that index and stores every item with its level and candidate products; confirming an item adds its crop as a new pending reference, or a trusted one when the product's own barcode is sent with it. `recheck` then runs the recognizer again on the packets that are still red, with their stored boxes instead of the detector.
+Teaching stores the crop on disk and its embedding in the database, then invalidates the shop's cached index. A scan runs the shelf recognizer against that index and stores every item with its level and candidate products; confirming an item adds its crop as a new pending reference, or a trusted one when the product's own barcode is sent with it. `recheck` then runs the recognizer again on the packets that are still red, with their stored boxes instead of the detector. Each reference made from a scan keeps the id of its packet (`scan_item_id`), so `undo` can delete exactly the references and pictures an answer created, then check every unanswered packet again.
 
 ### Recognition core (phase 2)
 

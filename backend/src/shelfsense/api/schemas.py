@@ -103,5 +103,9 @@ class ConfirmIn(BaseModel):
     barcode: str | None = None
 
 
+class UndoIn(BaseModel):
+    item_ids: list[int] = Field(min_length=1)
+
+
 class BarcodeOut(BaseModel):
     barcode: str

@@ -215,6 +215,67 @@ describe('Teach', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Check the digits'))
   })
 
+  it('undoes a wrong answer, forgets it and asks to save the count again', async () => {
+    const wrong = { ...scan, items: [{ ...red(1), confirmed_product_id: 7, confirmed_product: rin }, red(2)] }
+    const calls = serve({
+      'GET /scans/42': { body: wrong },
+      'POST /counts': { body: [] },
+      'POST /undo': { body: scan },
+    })
+    render(
+      <MemoryRouter initialEntries={['/review/42']}>
+        <App />
+      </MemoryRouter>,
+    )
+    await userEvent.click(await screen.findByRole('button', { name: 'Save count' }))
+    expect(await screen.findByText(/Count saved/)).toBeInTheDocument()
+
+    await userEvent.click(screen.getByText('Fix a mistake'))
+    const answered = screen.getByRole('region', { name: 'Answered Rin Bar' })
+    await userEvent.click(within(answered).getByRole('button', { name: 'Undo' }))
+
+    expect(await screen.findByText(/Undone\. The app forgot that photo of Rin Bar\. Save the count again/)).toBeInTheDocument()
+    expect(calls.find((c) => c.url.endsWith('/undo'))?.body).toEqual({ item_ids: [1] })
+    expect(screen.queryByText(/Your answers/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Count saved/)).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Add this product' })).toHaveLength(2)
+  })
+
+  it('undoes every packet of one product together, and keeps the answer if that fails', async () => {
+    const named = (id: number) => ({ ...red(id), confirmed_product_id: 7, confirmed_product: rin })
+    let tries = 0
+    const calls = serve({
+      'GET /scans/42': { body: { ...scan, items: [named(1), named(2)] } },
+      'POST /undo': () => (tries++ === 0 ? { status: 500 } : { body: scan }),
+    })
+    render(
+      <MemoryRouter initialEntries={['/review/42']}>
+        <App />
+      </MemoryRouter>,
+    )
+    await userEvent.click(await screen.findByText('Fix a mistake'))
+    await userEvent.click(screen.getByRole('button', { name: 'Undo all 2' }))
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Answered Rin Bar' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Undo all 2' }))
+    expect(await screen.findByText(/forgot those 2 photos/)).toBeInTheDocument()
+    expect(calls.filter((c) => c.url.endsWith('/undo'))[1].body).toEqual({ item_ids: [1, 2] })
+  })
+
+  it('asks again about a packet that was left out by mistake', async () => {
+    serve({ 'GET /scans/42': { body: { ...scan, items: [red(1, [vim])] } } })
+    render(
+      <MemoryRouter initialEntries={['/review/42']}>
+        <App />
+      </MemoryRouter>,
+    )
+    await userEvent.click(await screen.findByRole('button', { name: 'No' }))
+    expect(screen.queryByText(/Is it Vim Bar/)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByText('Fix a mistake'))
+    await userEvent.click(screen.getByRole('button', { name: 'Ask again' }))
+    expect(screen.getByText(/Is it Vim Bar/)).toBeInTheDocument()
+  })
+
   it('goes back to the shelf without saving', async () => {
     const calls = serve({})
     await openTeach()
