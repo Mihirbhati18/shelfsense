@@ -1,0 +1,188 @@
+.back {
+  position: absolute;
+  top: max(var(--space-3), env(safe-area-inset-top));
+  right: var(--space-3);
+  width: var(--tap);
+  height: var(--tap);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-4);
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.qr {
+  width: min(240px, 70vw);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  background: var(--paper);
+}
+
+.qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.url {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--go);
+  box-shadow: var(--shadow-small);
+  color: var(--paper);
+  font-size: 1.125rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.phone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.label {
+  font-weight: 700;
+}
+
+.small {
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+
+.input {
+  min-height: 56px;
+  padding: 0 var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: 1.25rem;
+}
+
+.input::placeholder {
+  color: #6b717b;
+}
+
+.heading {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  font-stretch: 85%;
+  line-height: 1.1;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+}
+
+.product {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  border-bottom: 2px solid var(--ink);
+  cursor: pointer;
+}
+
+.product input {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  accent-color: var(--ink);
+}
+
+.name {
+  flex: 1;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.done {
+  color: var(--go);
+  font-weight: 700;
+}
+
+.error {
+  color: var(--stop);
+  font-weight: 700;
+}
+
+.warning {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 3px solid var(--stop);
+}
+
+.textButton {
+  align-self: flex-start;
+  min-height: var(--tap);
+  border: 0;
+  background: none;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.poster {
+  display: none;
+}
+
+/* On paper: only the shop's name and its QR code, large. */
+@media print {
+  .poster {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-xl);
+    text-align: center;
+  }
+
+  .posterName {
+    font-size: 4rem;
+    font-stretch: var(--narrow);
+    line-height: 1;
+  }
+
+  .body > :not(.link),
+  .buttons,
+  .screenOnly {
+    display: none;
+  }
+
+  .qr {
+    width: 12cm;
+    box-shadow: none;
+  }
+}
