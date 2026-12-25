@@ -142,3 +142,39 @@ def test_rapidocr_words_are_scaled_back_to_the_photo(monkeypatch):
     )
     found = RapidOcrReader().read(np.zeros((100, 200, 3), np.uint8))
     assert found == [Word("Maggi", 0.9, 10, 20, 30, 40)]
+
+
+LONG_LIST = [
+    Product(brand="Britannia", product="Marie Gold", size="64 g"),
+    Product(brand="Britannia", product="Vita Marie Gold", size="150 g"),
+    Product(brand="Sprite", product="Sprite", size="250 ml"),
+    Product(brand="Sprite", product="Sprite", size="600 ml"),
+    Product(brand="Bikaji", product="Aloo Bhujia", size="200 g"),
+    Product(brand="Bikaji", product="Aloo Bhujia Sev", size="42 g"),
+]
+
+
+def long_matcher(*own):
+    return TextMatcher(
+        CatalogueIndex(LONG_LIST), key_of=lambda p: p.display_name, own=frozenset(own)
+    )
+
+
+def test_the_name_that_explains_more_of_the_words_wins():
+    assert (
+        long_matcher().match("BRITANNIA VITA MARIE GOLD").key == "Britannia Vita Marie Gold 150 g"
+    )
+    assert long_matcher().match("BRITANNIA MARIE GOLD 64 g").key == "Britannia Marie Gold 64 g"
+
+
+def test_a_product_the_shop_has_wins_a_close_call():
+    text = "Bikaji Bhujia Aloo"
+    assert long_matcher().match(text) is None
+    assert long_matcher("Bikaji Aloo Bhujia 200 g").match(text).key == "Bikaji Aloo Bhujia 200 g"
+
+
+def test_having_one_size_does_not_prove_the_size():
+    matcher = long_matcher("Sprite 600 ml")
+    assert matcher.match("Sprite") is None
+    assert matcher.suggest("Sprite") == ["Sprite 600 ml", "Sprite 250 ml"]  # its own first
+    assert matcher.suggest("nothing like it") == []
