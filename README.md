@@ -2,6 +2,8 @@
 
 **Point a phone at a shop shelf; get a stock list and a daily reorder list, without typing and without billing software.**
 
+**[Watch the 90-second demo](https://youtu.be/EI9P92sWI7A)**: one shelf photo turns two things to order into six.
+
 [![CI](https://github.com/Mihirbhati18/shelfsense/actions/workflows/ci.yml/badge.svg)](https://github.com/Mihirbhati18/shelfsense/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
