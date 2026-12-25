@@ -43,7 +43,7 @@ shelf photo
 - **CLIP embeddings** (with a classical baseline and a fusion option behind one interface)
 - **Keypoint verification** (SIFT or ORB + RANSAC homography) that separates look-alike sizes by comparing candidates
 - **Decision engine**: auto-accept only when two independent signals agree on a trusted reference; disagreements become "please look again"
-- **Barcode-anchored teaching** with probation, promotion and quarantine of outlier references
+- **Barcode-anchored teaching with earned trust**: a barcode is trusted at once; a tapped answer is trusted after three matching packets from at least two shelf photos, loses that trust if an answer behind it is undone, and is ignored if it looks unlike the rest
 - **Product catalogue**: strict record format, GTIN check-digit validation, size parsing, OCR-tolerant search, Open Food Facts importer
 - **Evaluation tools**: retrieval benchmark (`shelfsense evaluate`) and end-to-end shelf benchmark on composites of real photos
 
@@ -205,7 +205,7 @@ The test set is small: one query is about 3 points.
 
 ## Tests
 
-227 backend tests, 98% line coverage, plus 42 frontend tests. CI runs lint, format check and tests on SQLite, the API and migration tests again on PostgreSQL, and builds and smoke-tests the Docker image. Tests that need PyTorch, model weights or the local photo set (CLIP, OWLv2) run on the development machine and are skipped in CI.
+239 backend tests, 98% line coverage, plus 42 frontend tests. CI runs lint, format check and tests on SQLite, the API and migration tests again on PostgreSQL, and builds and smoke-tests the Docker image. Tests that need PyTorch, model weights or the local photo set (CLIP, OWLv2) run on the development machine and are skipped in CI.
 
 ```bash
 cd backend

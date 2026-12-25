@@ -2,6 +2,15 @@
 
 Each entry: the choice, the alternatives, and why. Newest first.
 
+## D-022: Taps earn trust from matching packets, not from a counter
+
+- **Choice:** a tapped reference becomes trusted when at least three packets given the same name look alike (CLIP similarity 0.75 or more) and come from at least two shelf photos. It is held back if it is closer to a trusted reference of another product, and ignored if it scores below 0.60 against every other reference of its product. The status is worked out again from all of a product's references whenever one is added or removed. A reference on probation no longer hides a trusted one of the same product that also matches.
+- **Alternatives:** count every tap; trust the first tap; leave taps on probation and rely on barcodes.
+- **Why:** the plan was to trust a tapped product after two or three confirmations, but each confirmation created a separate reference with its own count of one, so nothing was ever promoted: a product confirmed eight times by tap was still a question. A plain counter would promote mistakes, because one wrong answer is easily tapped along a whole shelf. Working the status out from the references also means undo (D-021) takes back trust without extra bookkeeping.
+- **Thresholds:** on 30 products with two real photos each, the two photos scored 0.63 to 0.95. At 0.75, 67% of those pairs count as alike, against 3.6% of the pairs of different products. At 0.60 none of the same-product pairs would be ignored.
+- **Effect:** in a trial with the real model on composite shelves, five products taught only by taps were unknown on day 1, questions on days 2 and 3, and green and correct on days 4 and 5. Four Parle-G packets tapped as Tata Salt on one shelf stayed a question on the next one. The packs were altered copies of one photo each, so real shelves may take longer.
+- **Limits:** picture similarity cannot separate sizes that share a design (two Sprite sizes score 0.92). Green still needs a second signal for that. The same mistake repeated on several shelves would earn trust until it is undone. References made earlier are only re-evaluated when their product is next answered or undone.
+
 ## D-021: Undo removes the lesson, not only the answer
 
 - **Choice:** each reference remembers the packet it was cut from. Undoing an answer deletes the references and pictures that packet taught, then recognises every packet still waiting for an answer again. Changing an answer replaces its lesson. Saving a count again replaces the earlier count from the same photo. Undo works per packet, or for all packets given the same product at once.
