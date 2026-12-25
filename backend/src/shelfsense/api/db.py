@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import (
     JSON,
+    Boolean,
     DateTime,
     Float,
     ForeignKey,
@@ -21,6 +22,7 @@ from sqlalchemy import (
     UniqueConstraint,
     create_engine,
     event,
+    false,
 )
 from sqlalchemy.orm import (
     DeclarativeBase,
@@ -45,6 +47,10 @@ class Shop(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(120))
+    # The page for customers: closed until the shopkeeper opens it.
+    page_open: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    page_code: Mapped[str | None] = mapped_column(String(20), unique=True, index=True)
+    whatsapp: Mapped[str | None] = mapped_column(String(15))  # digits with country code
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -145,6 +151,8 @@ class ShopProduct(Base):
     safety_days: Mapped[float] = mapped_column(Float, default=1.0)
     cover_days: Mapped[float] = mapped_column(Float, default=7.0)
     priority: Mapped[int] = mapped_column(Integer, default=0)
+    # Left off the page for customers.
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
 
 class StockEventRow(Base):

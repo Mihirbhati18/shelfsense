@@ -87,6 +87,22 @@ export interface ShopImport {
   problems: { row: number; message: string }[]
 }
 
+export type StockLabel = 'available' | 'few' | 'ask'
+
+export interface ShopPage {
+  open: boolean
+  code: string | null
+  whatsapp: string | null
+  products: { product: Product; label: StockLabel; hidden: boolean }[]
+}
+
+export interface PublicPage {
+  shop: string
+  whatsapp: string | null
+  checked_days_ago: number | null
+  items: { name: string; label: StockLabel }[]
+}
+
 export interface OrderLine {
   product: Product
   urgency: 'order' | 'check'
@@ -205,6 +221,14 @@ export const api = {
     form.append('file', file, 'list.csv')
     return request<ShopImport>(`/shops/${shopId}/import?save=${save}`, { method: 'POST', body: form })
   },
+  getPage: (shopId: number) => request<ShopPage>(`/shops/${shopId}/page`),
+  changePage: (
+    shopId: number,
+    page: { open: boolean; whatsapp: string | null; hidden: number[] },
+  ) => request<ShopPage>(`/shops/${shopId}/page`, send('PUT', page)),
+  newPageLink: (shopId: number) =>
+    request<ShopPage>(`/shops/${shopId}/page/new-link`, { method: 'POST' }),
+  getPublicPage: (code: string) => request<PublicPage>(`/public/${encodeURIComponent(code)}`),
   getReorder: (shopId: number) => request<Reorder>(`/shops/${shopId}/reorder`),
   getStock: (shopId: number) => request<StockRow[]>(`/shops/${shopId}/stock`),
   recordDelivery: (shopId: number, productId: number, units: number) =>
@@ -258,6 +282,6 @@ export const api = {
 }
 
 /** A WhatsApp link that opens the chat picker with the order text filled in. */
-export function whatsappLink(message: string): string {
-  return `https://wa.me/?text=${encodeURIComponent(message)}`
+export function whatsappLink(message: string, number = ''): string {
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`
 }

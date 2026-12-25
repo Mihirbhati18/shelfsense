@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from ..stock.engine import EventKind, StockEvent, StockModel
+from ..stock.engine import EventKind, StockEstimate, StockEvent, StockModel
 from ..stock.reorder import Policy, not_moving, order_list, whatsapp_message
 from .db import Distributor, ProductRow, Scan, ShopProduct, StockEventRow
 from .schemas import ProductOut
@@ -113,7 +113,8 @@ def register_stock_routes(
     get_shop: Callable,
     get_product: Callable,
     model: StockModel | None = None,
-) -> None:
+) -> Callable[[Session, int, datetime], dict[int, StockEstimate]]:
+    """Add the stock routes; returns the function that estimates a shop's stock."""
     model = model or StockModel()
 
     def events_by_product(session: Session, shop_id: int, until: datetime):
@@ -314,3 +315,9 @@ def register_stock_routes(
             )
         slow = [product_out(products[int(k)]) for k in not_moving(estimates)]
         return ReorderOut(orders=orders, not_moving=slow)
+
+    def estimates(session: Session, shop_id: int, now: datetime) -> dict[int, StockEstimate]:
+        events = events_by_product(session, shop_id, now)
+        return {product_id: model.estimate(ev, now) for product_id, ev in events.items()}
+
+    return estimates

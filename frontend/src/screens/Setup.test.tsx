@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
-import type { Distributor, Product, Setup } from '../api/client'
+import type { Distributor, Product, PublicPage, Setup, ShopPage } from '../api/client'
 
 const product = (id: number, name: string): Product => ({
   id,
@@ -197,5 +197,119 @@ describe('ImportList', () => {
     open('/shop/import')
     await userEvent.upload(screen.getByLabelText('CSV file'), csv)
     expect(await screen.findByRole('alert')).toHaveTextContent('no column with product names')
+  })
+})
+
+describe('PageSettings', () => {
+  const page = (over: Partial<ShopPage> = {}): ShopPage => ({
+    open: false,
+    code: null,
+    whatsapp: null,
+    products: [
+      { product: maggi, label: 'available', hidden: false },
+      { product: vim, label: 'ask', hidden: false },
+    ],
+    ...over,
+  })
+  const shop = { 'GET /shops/5': { body: { id: 5, name: 'Ramesh Kirana' } } }
+  const puts = (calls: Call[]) => calls.filter((c) => c.method === 'PUT').map((c) => c.body)
+
+  it('has no link until the shopkeeper opens the page', async () => {
+    const calls = serve({
+      ...shop,
+      'GET /shops/5/page': { body: page() },
+      'PUT /shops/5/page': { body: page({ open: true, code: 'abc123' }) },
+    })
+    open('/shop/page')
+    await userEvent.click(await screen.findByRole('button', { name: 'Open the page' }))
+    expect(await screen.findByRole('img', { name: 'QR code for your page' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'localhost:3000/s/abc123' })).toBeInTheDocument()
+    expect(puts(calls)).toEqual([{ open: true, whatsapp: null, hidden: [] }])
+  })
+
+  it('hides a product and keeps the rest of the settings', async () => {
+    const opened = page({ open: true, code: 'abc123', whatsapp: '919876543210' })
+    const calls = serve({
+      ...shop,
+      'GET /shops/5/page': { body: opened },
+      'PUT /shops/5/page': {
+        body: { ...opened, products: [opened.products[0], { ...opened.products[1], hidden: true }] },
+      },
+    })
+    open('/shop/page')
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Vim Bar/ }))
+    expect(await screen.findByRole('heading', { name: '1 of 2 on the page' })).toBeInTheDocument()
+    expect(puts(calls)).toEqual([{ open: true, whatsapp: '919876543210', hidden: [2] }])
+  })
+
+  it('explains a number that is too short', async () => {
+    serve({ ...shop, 'GET /shops/5/page': { body: page() }, 'PUT /shops/5/page': { status: 422 } })
+    open('/shop/page')
+    await userEvent.type(await screen.findByLabelText('WhatsApp number for customers'), '123')
+    await userEvent.click(screen.getByRole('button', { name: 'Save number' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Type 10 digits')
+  })
+
+  it('warns before the old link stops working', async () => {
+    const calls = serve({
+      ...shop,
+      'GET /shops/5/page': { body: page({ open: true, code: 'old' }) },
+      'POST /shops/5/page/new-link': { body: page({ open: true, code: 'new' }) },
+    })
+    open('/shop/page')
+    await userEvent.click(await screen.findByRole('button', { name: 'Make a new link' }))
+    expect(screen.getByText(/every printed QR code will stop working/)).toBeInTheDocument()
+    expect(calls.some((c) => c.method === 'POST')).toBe(false)
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, new link' }))
+    expect(await screen.findByRole('link', { name: 'localhost:3000/s/new' })).toBeInTheDocument()
+  })
+})
+
+describe('CustomerPage', () => {
+  const live: PublicPage = {
+    shop: 'Ramesh Kirana',
+    whatsapp: '919876543210',
+    checked_days_ago: 1,
+    items: [
+      { name: 'Maggi Noodles', label: 'available' },
+      { name: 'Vim Bar', label: 'ask' },
+    ],
+  }
+
+  it('groups products by label, without the shop menu', async () => {
+    localStorage.clear() // a customer's phone knows nothing about the shop
+    serve({ 'GET /public/abc': { body: live } })
+    open('/s/abc')
+    expect(await screen.findByRole('heading', { name: 'Ramesh Kirana' })).toBeInTheDocument()
+    expect(screen.getByText('Stock last checked yesterday')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Available' })).toHaveTextContent('Maggi Noodles')
+    expect(screen.getByRole('region', { name: 'Ask the shop' })).toHaveTextContent('Vim Bar')
+    expect(screen.queryByRole('region', { name: 'Few left' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ask about Vim Bar on WhatsApp' })).toHaveAttribute(
+      'href',
+      `https://wa.me/919876543210?text=${encodeURIComponent('Hello Ramesh Kirana, do you have Vim Bar?')}`,
+    )
+  })
+
+  it('lets a customer search, and ask for what is not listed', async () => {
+    serve({ 'GET /public/abc': { body: live } })
+    open('/s/abc')
+    const search = await screen.findByLabelText('What are you looking for?')
+    await userEvent.type(search, 'vim')
+    expect(screen.queryByText('Maggi Noodles')).not.toBeInTheDocument()
+    await userEvent.type(search, 'to')
+    expect(screen.getByText(/is not on this page/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ask on WhatsApp' })).toBeInTheDocument()
+  })
+
+  it('says when the page is closed, and when the connection failed', async () => {
+    serve({ 'GET /public/down': { status: 500 } })
+    open('/s/gone')
+    expect(await screen.findByRole('heading', { name: 'This page is not open' })).toBeInTheDocument()
+    open('/s/down')
+    expect(
+      await screen.findByRole('heading', { name: 'The page could not be loaded' }),
+    ).toBeInTheDocument()
   })
 })

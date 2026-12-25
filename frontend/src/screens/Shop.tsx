@@ -147,6 +147,14 @@ function ShopSetup({ shopId, onNewShop }: { shopId: number; onNewShop: (id: numb
             </Link>
           </Step>
           <Step
+            title="Page for customers"
+            text="A link and QR code that show what you have, so customers check before they come."
+          >
+            <Link className={styles.action} to="/shop/page">
+              Open page settings
+            </Link>
+          </Step>
+          <Step
             title="List from billing software"
             text="Already use a billing program? Bring in your products and stock from a CSV file."
           >

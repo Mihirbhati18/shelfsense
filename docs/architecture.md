@@ -54,6 +54,7 @@ Reorder alerts fire when days of stock left is at most the distributor's deliver
 | `services.py` | Model loading, per-shop reference index cache, image storage |
 | `schemas.py` | Request and response bodies |
 | `app.py` | FastAPI routes; timing middleware |
+| `page_routes.py` | The page for customers and its settings |
 | `setup_routes.py` | Starting list, distributors, CSV import |
 | `../migrations/` | Alembic schema migrations |
 

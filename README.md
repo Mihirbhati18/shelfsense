@@ -33,6 +33,7 @@ shelf photo
 - **Phone web app (React PWA)**: camera with light, blur and motion checks, review screen, order slips with a WhatsApp message, stock list
 - **Shop setup from zero**: a starting list of 519 common Indian products with real barcodes, distributors with delivery days and pack sizes, and a CSV import from billing software that shows a preview before anything is saved
 - **Teaching from the phone**: tap an unknown packet and say what it is by photographing its barcode, searching by name, or adding a new product; the app then looks again at the rest of the shelf, so one answer can name its neighbours
+- **Page for customers**: a link and QR code showing each product as "Available", "Few left" or "Ask the shop", never a number; closed until the shopkeeper opens it, with any product hidden on request
 - **Undo**: take back any answer on the review screen; the app forgets the photos it learned from it, checks the shelf again without them, and replaces the count when it is saved again
 - **Label reading (OCR)**: reads the shelf once, shares the words out to packets, and uses them only when they clearly fit one product; tells look-alike variants apart, suggests products the shop has not taught yet, and asks "is it one of these?" when only the size is unclear
 - **Stock without billing**: stock estimated from counts and deliveries with an EWMA sales rate and a calibrated range; daily order list by lead time, pack size and priority, grouped by distributor, with a ready-to-send WhatsApp message; "not moving" items; flags for unrecorded deliveries
@@ -50,7 +51,6 @@ shelf photo
 
 ### Planned
 
-- A live stock page the shop can share with customers
 - Export of the shop's own product catalogue
 - A vision-language model for products with no reference
 - pgvector similarity search for the shared reference library across shops
@@ -110,6 +110,8 @@ docker compose up --build
 | POST | `/products/starter` | Load the starting product list |
 | GET | `/shops/{id}/setup` | What the shop has set up so far |
 | GET, POST, PUT, DELETE | `/shops/{id}/distributors` | Distributors, delivery days and what each one supplies |
+| GET, PUT | `/shops/{id}/page` | The page for customers: open or closed, WhatsApp number, hidden products |
+| GET | `/public/{code}` | What customers see: names and labels only |
 | POST | `/shops/{id}/import` | Products and stock from a CSV; a preview unless `save=true` |
 | POST | `/barcodes/read` | Read the barcode number from a photo |
 | POST | `/shops/{id}/references` | Teach a product from a photo, by barcode (trusted) or product id (pending) |
@@ -210,7 +212,7 @@ The test set is small: one query is about 3 points.
 
 ## Tests
 
-260 backend tests, 99% line coverage, plus 51 frontend tests. CI runs lint, format check and tests on SQLite, the API and migration tests again on PostgreSQL, and builds and smoke-tests the Docker image. Tests that need PyTorch, model weights or the local photo set (CLIP, OWLv2) run on the development machine and are skipped in CI.
+277 backend tests, 99% line coverage, plus 58 frontend tests. CI runs lint, format check and tests on SQLite, the API and migration tests again on PostgreSQL, and builds and smoke-tests the Docker image. Tests that need PyTorch, model weights or the local photo set (CLIP, OWLv2) run on the development machine and are skipped in CI.
 
 ```bash
 cd backend
@@ -233,7 +235,7 @@ ruff check src tests scripts
 - Answers can be undone on that scan's review screen only; the app has no list of past scans yet. A product added to the list by mistake stays in the list.
 - The CSV import has been tested on made-up files only, not on real exports from a billing program. It does not read expiry dates.
 - The starting list has packaged food, drinks and personal care; loose goods and most medicines are not in it.
-- The API has no authentication yet, so it is for local use only.
+- The API has no authentication yet, so it is for local use only. This matters most for the page for customers: before a shop's link is put on the internet, every route except `/public/{code}` must need a login, or the exact stock could be read there.
 - Reference search runs in memory per shop; pgvector search for a shared library across shops is planned.
 - The sample catalogue uses synthetic in-store barcodes (prefix 2xx), not real product barcodes.
 

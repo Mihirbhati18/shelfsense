@@ -3,7 +3,9 @@ import { TabBar } from './components/TabBar'
 import { EmptyState, ScreenHeader } from './components/Surfaces'
 import { DistributorEdit, Distributors } from './screens/Distributors'
 import { ImportList } from './screens/ImportList'
+import { CustomerPage } from './screens/CustomerPage'
 import { Orders } from './screens/Orders'
+import { PageSettings } from './screens/PageSettings'
 import { Review } from './screens/Review'
 import { Scan } from './screens/Scan'
 import { Shop } from './screens/Shop'
@@ -46,10 +48,12 @@ export default function App() {
         <Route path="shop" element={<Shop />} />
         <Route path="shop/distributors" element={<Distributors />} />
         <Route path="shop/distributors/:id" element={<DistributorEdit />} />
+        <Route path="shop/page" element={<PageSettings />} />
         <Route path="shop/import" element={<ImportList />} />
         <Route path="*" element={<NotFound />} />
       </Route>
-      {/* The camera and its review fill the screen, without the tab bar. */}
+      {/* Without the tab bar: the page customers open, the camera and its review. */}
+      <Route path="s/:code" element={<CustomerPage />} />
       <Route path="scan" element={<Scan />} />
       <Route path="review/:scanId" element={<Review />} />
     </Routes>
