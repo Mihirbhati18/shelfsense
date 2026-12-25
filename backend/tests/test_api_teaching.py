@@ -227,3 +227,44 @@ def test_an_answered_packet_keeps_its_own_words_on_a_recheck(tmp_path, detector)
         again = c.post(f"/shops/{shop['id']}/scans/{scan['id']}/recheck").json()
     assert "suggested from label text" not in again["items"][1]["reasons"]
     assert again["items"][1]["product"] is None or again["items"][1]["product"]["brand"] == "Vim"
+
+
+def shelf_day(client, shop, detector, product, n=1, **body):
+    """Scan a shelf of Surf, answer every packet, and return the levels before answering."""
+    scan = scan_shelf(client, shop, detector, ["surf"] * n)
+    for item in scan["items"]:
+        assert (
+            confirm(client, shop, scan, item, product_id=product["id"], **body).status_code == 200
+        )
+    return scan, [i["level"] for i in scan["items"]]
+
+
+def test_taps_alone_turn_a_product_green(client, catalogue, shop, detector):
+    """The agreed rule: two or three consistent confirmations end the probation."""
+    surf = catalogue[SURF]
+    seen = [shelf_day(client, shop, detector, surf)[1][0] for _ in range(5)]
+    assert seen == ["red", "yellow", "yellow", "green", "green"]
+
+
+def test_tapping_one_whole_shelf_does_not_earn_trust(client, catalogue, shop, detector):
+    surf = catalogue[SURF]
+    shelf_day(client, shop, detector, surf, n=4)
+    _, levels = shelf_day(client, shop, detector, surf, n=1)
+    assert levels == ["yellow"]
+    _, levels = shelf_day(client, shop, detector, surf, n=1)
+    assert levels == ["green"]
+
+
+def test_undo_takes_back_the_trust_it_helped_to_build(client, catalogue, shop, detector):
+    surf = catalogue[SURF]
+    days = [shelf_day(client, shop, detector, surf)[0] for _ in range(3)]
+    assert scan_shelf(client, shop, detector, ["surf"])["levels"] == {"green": 1}
+    undo(client, shop, days[0], days[0]["items"][0]["id"])
+    assert scan_shelf(client, shop, detector, ["surf"])["levels"] == {"yellow": 1}
+
+
+def test_a_tapped_packet_does_not_hide_a_barcode_lesson(client, catalogue, shop, detector):
+    surf = catalogue[SURF]
+    shelf_day(client, shop, detector, surf, barcode=surf["barcode"])
+    levels = [shelf_day(client, shop, detector, surf)[1][0] for _ in range(4)]
+    assert levels == ["green"] * 4

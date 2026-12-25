@@ -41,6 +41,7 @@ class Hit:
     similarity: float  # cosine, -1..1
     ref_id: int
     status: RefStatus
+    trusted_similarity: float = -1.0  # of the product's closest trusted reference
 
 
 class ReferenceIndex:
@@ -90,12 +91,22 @@ class ReferenceIndex:
             return []
         query = l2_normalize(np.asarray(vector, dtype=np.float32).reshape(1, -1))[0]
         sims = self._vectors @ query
+        trusted: dict[str, float] = {}
+        for sim, ref in zip(sims, self.references, strict=True):
+            if ref.status is RefStatus.TRUSTED:
+                trusted[ref.product_key] = max(trusted.get(ref.product_key, -1.0), float(sim))
         best: dict[str, Hit] = {}
         for i in np.argsort(-sims):
             ref = self.references[int(i)]
             if ref.status is RefStatus.QUARANTINED or ref.product_key in best:
                 continue
-            best[ref.product_key] = Hit(ref.product_key, float(sims[i]), ref.ref_id, ref.status)
+            best[ref.product_key] = Hit(
+                ref.product_key,
+                float(sims[i]),
+                ref.ref_id,
+                ref.status,
+                trusted.get(ref.product_key, -1.0),
+            )
             if len(best) == top_k:
                 break
         return list(best.values())

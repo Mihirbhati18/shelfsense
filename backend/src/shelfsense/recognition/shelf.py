@@ -15,7 +15,7 @@ import numpy as np
 from .decision import Level, Signals, Thresholds, _unique, decide
 from .detection import Box, Detector, crop
 from .embeddings import Embedder
-from .index import ReferenceIndex
+from .index import Hit, ReferenceIndex, RefStatus
 from .keypoints import KeypointVerifier
 from .ocr import TextMatch, TextMatcher, TextReader, label_text, words_by_box
 
@@ -75,6 +75,12 @@ class ShelfRecognizer:
         texts = [label_text(w) for w in words_by_box(self.reader.read(image), boxes)]
         return [self.matcher.match(t) if t else None for t in texts]
 
+    def _standing(self, hit: Hit) -> RefStatus:
+        """A newer reference on probation must not hide a trusted one that also matches."""
+        if hit.trusted_similarity >= self.thresholds.image_high:
+            return RefStatus.TRUSTED
+        return hit.status
+
     def recognize(self, image: np.ndarray) -> ShelfReport:
         boxes = self.detector.detect(image)
         if not boxes:
@@ -104,7 +110,7 @@ class ShelfRecognizer:
                 Signals(
                     image_key=top.product_key if top else None,
                     image_similarity=top.similarity if top else 0.0,
-                    reference_status=top.status if top else None,
+                    reference_status=self._standing(top) if top else None,
                     keypoint_key=keypoint_key,
                     print_seen=print_seen,
                     text_key=label.key if label and label.via == "name" else None,
