@@ -70,6 +70,7 @@ Teaching stores the crop on disk and its embedding in the database, then invalid
 | `decision.py` | Combines picture, keypoints, label text and barcode into green / yellow / red |
 | `teaching.py` | Barcode teaching (trusted), choice teaching (pending), promotion, clean-up |
 | `barcode_photo.py` | Reads a barcode number from a photo (OpenCV), accepting only valid check digits |
+| `trust.py` | Decides which tapped references are trusted, on probation or ignored, from all of a product's references together |
 | `ocr.py` | Reads the shelf once with RapidOCR (optional), shares words out to packets, matches them to one catalogue product or none |
 | `clip_embedder.py` | CLIP image and text embeddings (optional `vision` extra) |
 | `augment.py`, `evaluate.py` | Shelf-style augmentation; retrieval benchmark behind `shelfsense evaluate` |

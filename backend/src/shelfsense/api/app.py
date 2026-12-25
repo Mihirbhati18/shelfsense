@@ -23,6 +23,7 @@ from collections import Counter
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
+import numpy as np
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -37,9 +38,11 @@ from ..catalogue.models import Product
 from ..recognition.barcode_photo import read_barcode
 from ..recognition.decision import Level, Thresholds
 from ..recognition.detection import Box, Detector, FixedBoxes, crop
+from ..recognition.embeddings import l2_normalize
 from ..recognition.index import RefStatus
 from ..recognition.ocr import TextMatcher
 from ..recognition.shelf import ShelfRecognizer
+from ..recognition.trust import Lesson, settle
 from .config import Settings
 from .db import (
     Base,
@@ -161,6 +164,41 @@ def create_app(
             source=row.source,
         )
 
+    def settle_trust(session: Session, shop_id: int, product_ids: set[int]) -> None:
+        """Work out again which references of these products are trusted."""
+        session.flush()
+        model = vision().model_name
+        rows = session.execute(
+            select(ReferenceRow, ScanItem.scan_id)
+            .outerjoin(ScanItem, ReferenceRow.scan_item_id == ScanItem.id)
+            .where(ReferenceRow.shop_id == shop_id, ReferenceRow.model == model)
+            .order_by(ReferenceRow.id)
+        ).all()
+        vectors = {
+            row.id: l2_normalize(np.frombuffer(row.embedding, dtype=np.float32).reshape(1, -1))[0]
+            for row, _ in rows
+        }
+        for product_id in product_ids:
+            others = [
+                vectors[row.id]
+                for row, _ in rows
+                if row.product_id != product_id and row.status == RefStatus.TRUSTED.value
+            ]
+            lessons = [
+                Lesson(
+                    row.id,
+                    vectors[row.id],
+                    photo=("scan", scan_id) if scan_id is not None else ("photo", row.id),
+                    proven=row.source == "barcode" or row.confirmations >= PROMOTE_AFTER,
+                )
+                for row, scan_id in rows
+                if row.product_id == product_id
+            ]
+            statuses = settle(lessons, np.stack(others) if others else None)
+            for row, _ in rows:
+                if row.id in statuses:
+                    row.status = statuses[row.id].value
+
     def add_reference(
         session, shop_id, product, image, status_, source, scan_item_id=None
     ) -> ReferenceRow:
@@ -180,6 +218,7 @@ def create_app(
         session.add(row)
         session.flush()
         row.image_path = media.save(f"shop_{shop_id}/ref_{row.id}.jpg", image)
+        settle_trust(session, shop_id, {product.id})
         session.commit()
         cache().invalidate(shop_id)
         return row
@@ -193,6 +232,7 @@ def create_app(
         ).all()
         for row in rows:
             session.delete(row)
+        settle_trust(session, shop_id, {row.product_id for row in rows})
         session.commit()
         cache().invalidate(shop_id)
         for row in rows:
@@ -358,8 +398,7 @@ def create_app(
         if row is None or row.shop_id != shop_id:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "reference not found")
         row.confirmations += 1
-        if row.status == RefStatus.PENDING.value and row.confirmations >= PROMOTE_AFTER:
-            row.status = RefStatus.TRUSTED.value
+        settle_trust(session, shop_id, {row.product_id})
         session.commit()
         cache().invalidate(shop_id)
         return reference_out(row)
