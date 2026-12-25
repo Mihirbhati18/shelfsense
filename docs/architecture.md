@@ -54,6 +54,7 @@ Reorder alerts fire when days of stock left is at most the distributor's deliver
 | `services.py` | Model loading, per-shop reference index cache, image storage |
 | `schemas.py` | Request and response bodies |
 | `app.py` | FastAPI routes; timing middleware |
+| `setup_routes.py` | Starting list, distributors, CSV import |
 | `../migrations/` | Alembic schema migrations |
 
 Teaching stores the crop on disk and its embedding in the database, then invalidates the shop's cached index. A scan runs the shelf recognizer against that index and stores every item with its level and candidate products; confirming an item adds its crop as a new pending reference, or a trusted one when the product's own barcode is sent with it. `recheck` then runs the recognizer again on the packets that are still red, with their stored boxes instead of the detector. Each reference made from a scan keeps the id of its packet (`scan_item_id`), so `undo` can delete exactly the references and pictures an answer created, then check every unanswered packet again.
@@ -91,6 +92,8 @@ Teaching stores the crop on disk and its embedding in the database, then invalid
 
 | Module | Responsibility |
 | --- | --- |
+| `starter.py`, `starter.csv` | The 519 products a new shop can start with |
+| `shop_import.py` | Reads CSV exports from billing software: finds columns by common headings, joins batches of one product |
 | `barcodes.py` | GTIN-8/12/13/14 check digits, Indian and in-store prefixes |
 | `units.py` | Parse sizes like "4 x 70 g" into base units (g, ml, pcs) |
 | `models.py` | `Product` record and normalised keys for duplicate detection |

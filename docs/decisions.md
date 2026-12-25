@@ -2,6 +2,16 @@
 
 Each entry: the choice, the alternatives, and why. Newest first.
 
+## D-023: A new shop starts with a product list, and its own products win close calls
+
+- **Choice:** a new shop can load 519 common Indian products with one tap, built from Open Food Facts and Open Beauty Facts by strict rules and then read through by hand. With a list this long, label matching changed in three ways: the most specific name whose words are on the pack wins ("Vita Marie Gold" over "Marie Gold"); a product the shop already has wins a close call; and a doubt about size only is never settled by a guess, but shown as "is it one of these?".
+- **Alternatives:** start empty; ship the 27,000 Indian records unfiltered; load the long list and keep the old matching.
+- **Why:** an empty list means typing every product. The raw records are too messy: sizes inside names, owners written as brands, spelling mistakes, even barcodes as names. Of 2,399 records fetched, 519 were kept.
+- **Measured on 62 product photos:** with 32 products in the list, label reading named 26 and offered the right one in 12 more. With 528 products and the old matching it named only 6 correctly and 1 wrongly. With the new matching a shop that has these products gets 12 named and 26 offered; a brand-new shop gets 8 named and 30 offered; none named wrongly. So both reach 38 of 62, as with the short list, but more often as a question.
+- **Effect:** in the app with the real models, the first photo of a new shop (a composite of 8 packs, nothing taught) gave a name or a short choice for all 8. One was the wrong size, because the right one is not in the list.
+- **CSV import:** columns are found by common headings, rows of one product (medicine batches) are joined and their stock added up, and nothing is saved until the shopkeeper has seen a preview.
+- **Limits:** the 62 photos mostly show products that helped choose the list, so a shop with unusual products will get fewer suggestions. Real exports from billing programs have not been tried.
+
 ## D-022: Taps earn trust from matching packets, not from a counter
 
 - **Choice:** a tapped reference becomes trusted when at least three packets given the same name look alike (CLIP similarity 0.75 or more) and come from at least two shelf photos. It is held back if it is closer to a trusted reference of another product, and ignored if it scores below 0.60 against every other reference of its product. The status is worked out again from all of a product's references whenever one is added or removed. A reference on probation no longer hides a trusted one of the same product that also matches.

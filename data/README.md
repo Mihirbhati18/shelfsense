@@ -25,6 +25,10 @@ Columns:
 
 `eval_catalogue.csv` lists the 32 real products used by `scripts/evaluate_ocr.py` and `scripts/evaluate_shelf.py --catalogue`. Its `image_file` column holds the product's folder name in `data/images/eval/`. Product data from Open Food Facts, openfoodfacts.org (ODbL); one Lay's name was corrected to match its pack.
 
+## Starting product list
+
+`backend/src/shelfsense/catalogue/starter.csv` holds 519 common Indian products that a new shop can load at once. It is built by `backend/scripts/build_starter_catalogue.py` from the most scanned Indian products in Open Food Facts and Open Beauty Facts (fetched on 2026-12-25). Records without a valid Indian barcode, a known brand, a clear name and a size were dropped, and the names were read through and corrected by hand. Contains information from Open Food Facts and Open Beauty Facts, made available under the Open Database License (ODbL); this list is under the same licence.
+
 ## Open Food Facts
 
 Indian products can be imported from the [Open Food Facts](https://world.openfoodfacts.org/) data dump (JSONL, gzip):
