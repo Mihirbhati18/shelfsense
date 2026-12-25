@@ -31,9 +31,10 @@ shelf photo
 ### Built
 
 - **Phone web app (React PWA)**: camera with light, blur and motion checks, review screen, order slips with a WhatsApp message, stock list
+- **Shop setup from zero**: a starting list of 519 common Indian products with real barcodes, distributors with delivery days and pack sizes, and a CSV import from billing software that shows a preview before anything is saved
 - **Teaching from the phone**: tap an unknown packet and say what it is by photographing its barcode, searching by name, or adding a new product; the app then looks again at the rest of the shelf, so one answer can name its neighbours
 - **Undo**: take back any answer on the review screen; the app forgets the photos it learned from it, checks the shelf again without them, and replaces the count when it is saved again
-- **Label reading (OCR)**: reads the shelf once, shares the words out to packets, and uses them only when they clearly fit one product; tells look-alike variants apart and suggests products the shop has not taught yet
+- **Label reading (OCR)**: reads the shelf once, shares the words out to packets, and uses them only when they clearly fit one product; tells look-alike variants apart, suggests products the shop has not taught yet, and asks "is it one of these?" when only the size is unclear
 - **Stock without billing**: stock estimated from counts and deliveries with an EWMA sales rate and a calibrated range; daily order list by lead time, pack size and priority, grouped by distributor, with a ready-to-send WhatsApp message; "not moving" items; flags for unrecorded deliveries
 - **REST API (FastAPI)**: shops, catalogue (search, CSV import, barcode lookup), teaching by barcode or choice, shelf scans, item confirmation that teaches the shop; request timing header on every response
 - **Database**: SQLAlchemy 2.0 models with Alembic migrations; SQLite locally, PostgreSQL (pgvector image) verified in CI; Docker image and compose stack
@@ -106,6 +107,10 @@ docker compose up --build
 | POST | `/products/import` | Import a catalogue CSV |
 | GET | `/products/barcode/{code}` | Look up by barcode (check digit verified) |
 | POST | `/products` | Add a product to the catalogue |
+| POST | `/products/starter` | Load the starting product list |
+| GET | `/shops/{id}/setup` | What the shop has set up so far |
+| GET, POST, PUT, DELETE | `/shops/{id}/distributors` | Distributors, delivery days and what each one supplies |
+| POST | `/shops/{id}/import` | Products and stock from a CSV; a preview unless `save=true` |
 | POST | `/barcodes/read` | Read the barcode number from a photo |
 | POST | `/shops/{id}/references` | Teach a product from a photo, by barcode (trusted) or product id (pending) |
 | POST | `/shops/{id}/scans` | Recognise and count every packet on a shelf photo |
@@ -205,7 +210,7 @@ The test set is small: one query is about 3 points.
 
 ## Tests
 
-239 backend tests, 98% line coverage, plus 42 frontend tests. CI runs lint, format check and tests on SQLite, the API and migration tests again on PostgreSQL, and builds and smoke-tests the Docker image. Tests that need PyTorch, model weights or the local photo set (CLIP, OWLv2) run on the development machine and are skipped in CI.
+260 backend tests, 99% line coverage, plus 51 frontend tests. CI runs lint, format check and tests on SQLite, the API and migration tests again on PostgreSQL, and builds and smoke-tests the Docker image. Tests that need PyTorch, model weights or the local photo set (CLIP, OWLv2) run on the development machine and are skipped in CI.
 
 ```bash
 cd backend
@@ -226,13 +231,15 @@ ruff check src tests scripts
 - Label reading handles Latin letters only, and has not been re-measured on real shelf photos.
 - Barcode reading has been tested on drawn barcodes only (tilted, dim, noisy, slightly blurred), not on real packets; strong blur is not read, and the number can be typed instead.
 - Answers can be undone on that scan's review screen only; the app has no list of past scans yet. A product added to the list by mistake stays in the list.
+- The CSV import has been tested on made-up files only, not on real exports from a billing program. It does not read expiry dates.
+- The starting list has packaged food, drinks and personal care; loose goods and most medicines are not in it.
 - The API has no authentication yet, so it is for local use only.
 - Reference search runs in memory per shop; pgvector search for a shared library across shops is planned.
 - The sample catalogue uses synthetic in-store barcodes (prefix 2xx), not real product barcodes.
 
 ## License
 
-[MIT](LICENSE). Models used: OWLv2 and CLIP (Apache-2.0 / MIT licensed weights), downloaded at runtime; RapidOCR (Apache-2.0), installed separately.
+[MIT](LICENSE) for the code. The starting product list (`backend/src/shelfsense/catalogue/starter.csv`) is made from [Open Food Facts](https://world.openfoodfacts.org) and [Open Beauty Facts](https://world.openbeautyfacts.org) and stays under their [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Models used: OWLv2 and CLIP (Apache-2.0 / MIT licensed weights), downloaded at runtime; RapidOCR (Apache-2.0), installed separately.
 
 ## Author
 

@@ -31,3 +31,84 @@
   color: var(--stop);
   font-weight: 600;
 }
+
+.status,
+.problem {
+  padding: var(--space-5) var(--space-4) 0;
+}
+
+.problem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.steps {
+  list-style: none;
+  padding: 0;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-4);
+  border-bottom: 2px solid var(--ink);
+}
+
+.stepTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  font-stretch: 85%;
+  line-height: 1.1;
+}
+
+.done {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--go);
+  font-size: var(--text-m);
+  font-stretch: 100%;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow-small);
+  font-size: 1.125rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.action:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+.more {
+  padding: var(--space-3) 0;
+}
+
+.more summary {
+  min-height: var(--tap);
+  padding: var(--space-3) var(--space-4);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.credit {
+  padding: 0 var(--space-4) var(--space-5);
+  color: var(--muted);
+  font-size: var(--text-s);
+}

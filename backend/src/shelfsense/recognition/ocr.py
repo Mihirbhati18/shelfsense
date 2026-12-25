@@ -23,7 +23,7 @@ import numpy as np
 
 from ..catalogue import barcodes
 from ..catalogue.models import Product
-from ..catalogue.search import CatalogueIndex
+from ..catalogue.search import CatalogueIndex, Match, repair_ocr
 from .detection import Box
 
 # Catalogue names are in Latin letters; other scripts (and the Chinese
@@ -130,6 +130,10 @@ class TextMatcher:
     A printed barcode number (with a valid check digit) is an exact match. Name
     matches must be strong and clearly ahead of the runner-up: a pack that only
     says "Sprite" fits every Sprite size equally, so it decides nothing.
+
+    ``own`` holds the keys of products this shop has. Against a long product list many
+    names come close to each other, and one the shop has is far more likely than one it
+    never had. It wins such a tie, unless only the size is in doubt.
     """
 
     def __init__(
@@ -138,11 +142,26 @@ class TextMatcher:
         key_of: Callable[[Product], str],
         min_score: float = 80.0,
         min_lead: float = 5.0,
+        own: frozenset[str] = frozenset(),
     ):
         self.index = index
         self.key_of = key_of
         self.min_score = min_score
         self.min_lead = min_lead
+        self.own = own
+
+    def _close(self, text: str) -> list[Match]:
+        """The best name matches that the text cannot tell apart, best first."""
+        found = self.index.search(text, top_k=50, min_score=self.min_score - self.min_lead)
+        if not found or found[0].score < self.min_score:
+            return []
+        near = [m for m in found if found[0].score - m.score < self.min_lead]
+        # "Marie Gold" fits a pack that says "Vita Marie Gold" just as well; the name
+        # that explains more of the words is the right one.
+        read = set(repair_ocr(text).split())
+        names = [set(m.product.search_text.split()) for m in near]
+        whole = [name for name in names if name <= read]
+        return [m for m, name in zip(near, names, strict=True) if not any(name < w for w in whole)]
 
     def match(self, text: str) -> TextMatch | None:
         for run in _DIGIT_RUN.findall(text.replace(" ", "")):
@@ -150,10 +169,26 @@ class TextMatcher:
                 product = self.index.by_barcode(barcodes.normalize(run))
                 if product is not None:
                     return TextMatch(self.key_of(product), 100.0, "barcode")
-        found = self.index.search(text, top_k=2, min_score=0.0)
-        if not found or found[0].score < self.min_score:
+        near = self._close(text)
+        if len(near) > 1:
+            mine = [m for m in near if self.key_of(m.product) in self.own]
+            if len(mine) != 1:
+                return None
+            name = mine[0].product.search_text
+            if any(m is not mine[0] and m.product.search_text == name for m in near):
+                return None  # the same product in another size
+            near = mine
+        if not near:
             return None
-        runner_up = found[1].score if len(found) > 1 else 0.0
-        if found[0].score - runner_up < self.min_lead:
-            return None
-        return TextMatch(self.key_of(found[0].product), found[0].score, "name")
+        return TextMatch(self.key_of(near[0].product), near[0].score, "name")
+
+    def suggest(self, text: str, limit: int = 5) -> list[str]:
+        """Products to offer when the text narrows it down but cannot decide."""
+        near = [(self.key_of(m.product), m.product) for m in self._close(text)]
+
+        def order(item: tuple[str, Product]) -> tuple[bool, float]:
+            key, product = item
+            size = product.quantity
+            return key not in self.own, size.total if size else 0.0
+
+        return [key for key, _ in sorted(near, key=order)[:limit]]

@@ -69,11 +69,18 @@ class ShelfRecognizer:
         self.reader = reader
         self.matcher = matcher
 
-    def _read_labels(self, image: np.ndarray, boxes: list[Box]) -> list[TextMatch | None]:
+    def _read_labels(
+        self, image: np.ndarray, boxes: list[Box]
+    ) -> list[tuple[TextMatch | None, list[str]]]:
+        """For each box: the product its label names, or products it may be."""
         if self.reader is None or self.matcher is None:
-            return [None] * len(boxes)
-        texts = [label_text(w) for w in words_by_box(self.reader.read(image), boxes)]
-        return [self.matcher.match(t) if t else None for t in texts]
+            return [(None, [])] * len(boxes)
+        read = []
+        for words in words_by_box(self.reader.read(image), boxes):
+            text = label_text(words)
+            match = self.matcher.match(text) if text else None
+            read.append((match, self.matcher.suggest(text) if text and match is None else []))
+        return read
 
     def _standing(self, hit: Hit) -> RefStatus:
         """A newer reference on probation must not hide a trusted one that also matches."""
@@ -90,10 +97,11 @@ class ShelfRecognizer:
         labels = self._read_labels(image, boxes)
 
         report = ShelfReport()
-        for box, piece, vector, label in zip(boxes, crops, vectors, labels, strict=True):
+        for box, piece, vector, (label, maybe) in zip(boxes, crops, vectors, labels, strict=True):
             hits = self.index.search(vector, top_k=self.rerank_top)
             if not hits and label is None:
-                report.items.append(ShelfItem(box, None, Level.RED, 0.0, [], ["no references"]))
+                why = ["label fits several products"] if maybe else ["no references"]
+                report.items.append(ShelfItem(box, None, Level.RED, 0.0, maybe, why))
                 continue
             top = hits[0] if hits else None
             keypoint_key, print_seen = None, False
@@ -123,6 +131,9 @@ class ShelfRecognizer:
             if verdict.level is Level.YELLOW:
                 # A question needs real choices: add the next closest products.
                 options = _unique([*options, *(h.product_key for h in hits)])[: self.max_options]
+            elif verdict.level is Level.RED:
+                # Words on the pack say more than a weak likeness.
+                options = maybe or options
             report.items.append(
                 ShelfItem(
                     box,

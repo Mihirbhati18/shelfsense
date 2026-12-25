@@ -57,6 +57,36 @@ export interface Shop {
   created_at: string
 }
 
+export interface Setup {
+  products: number
+  starter: number
+  starter_loaded: boolean
+  distributors: number
+  without_distributor: number
+}
+
+export interface Supplied {
+  product: Product
+  pack_size: number
+}
+
+export interface Distributor {
+  id: number
+  name: string
+  lead_days: number
+  products: Supplied[]
+}
+
+export interface ShopImport {
+  saved: boolean
+  new_products: number
+  known_products: number
+  with_stock: number
+  examples: { name: string; stock: number | null }[]
+  problem_count: number
+  problems: { row: number; message: string }[]
+}
+
 export interface OrderLine {
   product: Product
   urgency: 'order' | 'check'
@@ -136,6 +166,12 @@ export const shopStore = {
   },
 }
 
+const send = (method: 'POST' | 'PUT', body: unknown): RequestInit => ({
+  method,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+})
+
 export const api = {
   createShop: (name: string) =>
     request<Shop>('/shops', {
@@ -144,6 +180,31 @@ export const api = {
       body: JSON.stringify({ name }),
     }),
   getShop: (id: number) => request<Shop>(`/shops/${id}`),
+  getSetup: (shopId: number) => request<Setup>(`/shops/${shopId}/setup`),
+  loadStarter: () => request<{ added: number }>('/products/starter', { method: 'POST' }),
+  getDistributors: (shopId: number) => request<Distributor[]>(`/shops/${shopId}/distributors`),
+  addDistributor: (shopId: number, name: string, leadDays: number) =>
+    request<Distributor>(`/shops/${shopId}/distributors`, send('POST', { name, lead_days: leadDays })),
+  changeDistributor: (shopId: number, id: number, name: string, leadDays: number) =>
+    request<Distributor>(
+      `/shops/${shopId}/distributors/${id}`,
+      send('PUT', { name, lead_days: leadDays }),
+    ),
+  setSupplied: (shopId: number, id: number, products: Supplied[]) =>
+    request<Distributor>(
+      `/shops/${shopId}/distributors/${id}/products`,
+      send(
+        'PUT',
+        products.map((s) => ({ product_id: s.product.id, pack_size: s.pack_size })),
+      ),
+    ),
+  removeDistributor: (shopId: number, id: number) =>
+    request<Distributor>(`/shops/${shopId}/distributors/${id}`, { method: 'DELETE' }),
+  importList: (shopId: number, file: Blob, save: boolean) => {
+    const form = new FormData()
+    form.append('file', file, 'list.csv')
+    return request<ShopImport>(`/shops/${shopId}/import?save=${save}`, { method: 'POST', body: form })
+  },
   getReorder: (shopId: number) => request<Reorder>(`/shops/${shopId}/reorder`),
   getStock: (shopId: number) => request<StockRow[]>(`/shops/${shopId}/stock`),
   recordDelivery: (shopId: number, productId: number, units: number) =>

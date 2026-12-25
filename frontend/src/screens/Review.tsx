@@ -110,6 +110,7 @@ export function Review() {
     navigate(`?add=${item.id}`, { state: location.state })
   }
 
+  /** Save an answer for a packet the app did not know, and use it on the rest of the shelf. */
   async function answer(item: ScanItem, product: Product, barcode?: string) {
     await api.confirmItem(shopId!, scan!.id, item.id, product.id, barcode)
     setPicks((current) => ({ ...current, [item.id]: product }))
@@ -130,7 +131,6 @@ export function Review() {
       /* the answer is saved; the other packets can still be named by hand */
     }
     setLearned(message)
-    navigate(-1)
   }
 
   async function undo(items: ScanItem[], product: Product) {
@@ -183,7 +183,10 @@ export function Review() {
         photo={photo}
         scan={scan}
         item={adding}
-        onAnswer={(product, barcode) => answer(adding, product, barcode)}
+        onAnswer={async (product, barcode) => {
+          await answer(adding, product, barcode)
+          navigate(-1)
+        }}
         onClose={() => navigate(-1)}
       />
     )
@@ -331,7 +334,40 @@ export function Review() {
               <div key={item.id} className={styles.question}>
                 <Crop photo={photo} scan={scan} item={item} />
                 <div className={styles.choices}>
-                  {guess ? (
+                  {item.options.length > 1 ? (
+                    <>
+                      <p className={styles.guess}>Is it one of these?</p>
+                      {item.options.map((product) => (
+                        <button
+                          key={product.id}
+                          type="button"
+                          className={styles.choice}
+                          disabled={busy}
+                          onClick={() => run(() => answer(item, product))}
+                        >
+                          {keepUnits(product.display_name)}
+                        </button>
+                      ))}
+                      <div className={styles.links}>
+                        <button
+                          type="button"
+                          className={styles.none}
+                          disabled={busy}
+                          onClick={() => setSkipped((current) => new Set(current).add(item.id))}
+                        >
+                          None of these
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.none}
+                          disabled={busy}
+                          onClick={() => openTeach(item)}
+                        >
+                          Say what it is
+                        </button>
+                      </div>
+                    </>
+                  ) : guess ? (
                     <>
                       <p className={styles.guess}>Is it {keepUnits(guess.display_name)}?</p>
                       <div className={styles.yesNo}>
@@ -339,7 +375,7 @@ export function Review() {
                           type="button"
                           className={styles.choice}
                           disabled={busy}
-                          onClick={() => run(() => confirm(item, guess))}
+                          onClick={() => run(() => answer(item, guess))}
                         >
                           Yes
                         </button>

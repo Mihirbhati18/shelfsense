@@ -123,17 +123,22 @@ describe('Today', () => {
 })
 
 describe('Shop setup', () => {
-  it('requires a name, saves the shop and goes to Today', async () => {
+  it('requires a name, saves the shop and shows what to set up', async () => {
     mockFetch(
       { ok: true, body: { id: 3, name: 'Ramesh Kirana', created_at: '' } },
-      { ok: true, body: { orders: [], not_moving: [] } },
+      { ok: true, body: { id: 3, name: 'Ramesh Kirana', created_at: '' } },
+      {
+        ok: true,
+        body: { products: 0, starter: 519, starter_loaded: false, distributors: 0, without_distributor: 0 },
+      },
     )
     renderAt('/shop')
     await userEvent.click(screen.getByRole('button', { name: 'Save shop' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Type your shop name')
     await userEvent.type(screen.getByLabelText('Shop name'), 'Ramesh Kirana')
     await userEvent.click(screen.getByRole('button', { name: 'Save shop' }))
-    expect(await screen.findByRole('heading', { name: 'Nothing to order today' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Load products' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Ramesh Kirana' })).toBeInTheDocument()
     expect(localStorage.getItem('shelfsense.shopId')).toBe('3')
   })
 

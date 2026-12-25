@@ -28,15 +28,6 @@ from .services import product_out, to_domain
 # ------------------------------------------------------------------ bodies
 
 
-class DistributorIn(BaseModel):
-    name: str = Field(min_length=1, max_length=120)
-    lead_days: float = Field(default=2.0, ge=0, le=60)
-
-
-class DistributorOut(DistributorIn):
-    id: int
-
-
 class SettingsIn(BaseModel):
     distributor_id: int | None = None
     pack_size: int = Field(default=1, ge=1)
@@ -160,20 +151,6 @@ def register_stock_routes(
             at=row.at,
             source=row.source,
         )
-
-    @app.post(
-        "/shops/{shop_id}/distributors",
-        response_model=DistributorOut,
-        status_code=status.HTTP_201_CREATED,
-    )
-    def create_distributor(
-        shop_id: int, body: DistributorIn, session: Session = Depends(get_session)
-    ):
-        get_shop(session, shop_id)
-        row = Distributor(shop_id=shop_id, name=body.name, lead_days=body.lead_days)
-        session.add(row)
-        session.commit()
-        return DistributorOut(id=row.id, name=row.name, lead_days=row.lead_days)
 
     @app.put("/shops/{shop_id}/products/{product_id}/settings", response_model=SettingsIn)
     def set_settings(

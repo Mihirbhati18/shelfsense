@@ -184,6 +184,21 @@ describe('Review', () => {
     expect(within(hidden).queryByText(/140/)).not.toBeInTheDocument()
   })
 
+  it('offers every product an unsure label may be', async () => {
+    const unsure: Scan = { ...scan, items: [item(5, 'red', null, [maggi70, maggi140])] }
+    const bodies: string[] = []
+    openReview(
+      vi.fn((url: string, init?: RequestInit) => {
+        if (url.endsWith('/confirm')) bodies.push(init!.body as string)
+        return url.endsWith('/scans/42') ? json(unsure) : json({})
+      }),
+    )
+    const red = await screen.findByRole('region', { name: 'Not taught yet' })
+    expect(within(red).getByText('Is it one of these?')).toBeInTheDocument()
+    await userEvent.click(within(red).getByRole('button', { name: /Maggi Masala 140/ }))
+    expect(JSON.parse(bodies[0])).toEqual({ product_id: 2 })
+  })
+
   it('asks about three not-taught items at a time', async () => {
     const many: Scan = {
       ...scan,
