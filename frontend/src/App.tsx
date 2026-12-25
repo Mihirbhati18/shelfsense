@@ -1,6 +1,8 @@
 import { Link, Outlet, Route, Routes } from 'react-router-dom'
 import { TabBar } from './components/TabBar'
 import { EmptyState, ScreenHeader } from './components/Surfaces'
+import { DistributorEdit, Distributors } from './screens/Distributors'
+import { ImportList } from './screens/ImportList'
 import { Orders } from './screens/Orders'
 import { Review } from './screens/Review'
 import { Scan } from './screens/Scan'
@@ -42,6 +44,9 @@ export default function App() {
         <Route path="stock" element={<Stock />} />
         <Route path="orders" element={<Orders />} />
         <Route path="shop" element={<Shop />} />
+        <Route path="shop/distributors" element={<Distributors />} />
+        <Route path="shop/distributors/:id" element={<DistributorEdit />} />
+        <Route path="shop/import" element={<ImportList />} />
         <Route path="*" element={<NotFound />} />
       </Route>
       {/* The camera and its review fill the screen, without the tab bar. */}

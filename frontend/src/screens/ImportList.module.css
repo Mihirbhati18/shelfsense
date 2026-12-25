@@ -1,0 +1,77 @@
+.back {
+  position: absolute;
+  top: max(var(--space-3), env(safe-area-inset-top));
+  right: var(--space-3);
+  width: var(--tap);
+  height: var(--tap);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.body,
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.body {
+  padding: var(--space-5) var(--space-4);
+}
+
+.heading {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  font-stretch: 85%;
+  line-height: 1.1;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  font-size: var(--text-s);
+  color: var(--muted);
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) 0;
+  border-bottom: 2px solid var(--ink);
+}
+
+.table td {
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.table :is(th, td):last-child {
+  padding-left: var(--space-3);
+  text-align: right;
+}
+
+.problems {
+  padding: var(--space-3);
+  background: var(--sign-soft);
+}
+
+.problems ul {
+  padding-left: var(--space-5);
+}
+
+.saved {
+  display: flex;
+  gap: var(--space-2);
+  font-size: var(--text-l);
+  font-weight: 700;
+  color: var(--go);
+}
+
+.error {
+  color: var(--stop);
+  font-weight: 700;
+}
