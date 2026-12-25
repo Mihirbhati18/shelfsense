@@ -51,6 +51,8 @@ from .db import (
     Scan,
     ScanItem,
     Shop,
+    ShopProduct,
+    StockEventRow,
     make_engine,
     session_factory,
 )
@@ -78,6 +80,7 @@ from .services import (
     load_vision,
     product_out,
 )
+from .setup_routes import register_setup_routes
 from .stock_routes import register_stock_routes
 
 log = logging.getLogger("shelfsense.api")
@@ -101,7 +104,7 @@ def create_app(
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.cors_origins),
-        allow_methods=["GET", "POST", "PUT"],
+        allow_methods=["GET", "POST", "PUT", "DELETE"],
         allow_headers=["Content-Type"],
         expose_headers=["X-Process-Time-Ms"],
     )
@@ -446,13 +449,21 @@ def create_app(
             levels=dict(Counter(i.level for i in scan.items)),
         )
 
+    def own_products(session: Session, shop_id: int) -> frozenset[str]:
+        """Products this shop has counted, taught or ordered, as recognizer keys."""
+        ids: set[int] = set()
+        for table in (StockEventRow, ReferenceRow, ShopProduct):
+            ids.update(session.scalars(select(table.product_id).where(table.shop_id == shop_id)))
+        return frozenset(map(str, ids))
+
     def make_recognizer(session: Session, shop_id: int, detector: Detector) -> ShelfRecognizer:
         v = vision()
         shop_state = cache().get(session, shop_id)
         matcher = None
         if v.reader is not None:
             products, ids = catalogue_index(session)
-            matcher = TextMatcher(products, key_of=lambda p: str(ids[p.key]))
+            own = own_products(session, shop_id)
+            matcher = TextMatcher(products, key_of=lambda p: str(ids[p.key]), own=own)
         return ShelfRecognizer(
             detector,
             v.embedder,
@@ -608,4 +619,7 @@ def create_app(
         return scan_out(scan, session)
 
     register_stock_routes(app, get_session, get_shop, get_product)
+    register_setup_routes(
+        app, get_session, get_shop, get_product, insert_product, settings.max_upload_mb
+    )
     return app
