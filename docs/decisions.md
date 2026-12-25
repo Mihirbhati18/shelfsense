@@ -2,6 +2,14 @@
 
 Each entry: the choice, the alternatives, and why. Newest first.
 
+## D-024: Customers see a word, never a number
+
+- **Choice:** a shop can open a page that shows each counted product as "Available", "Few left" or "Ask the shop". The label is taken from the low end of the stock range: available from 5 pieces, few from 1, otherwise ask. Counts older than 10 days, and products never counted, are always "Ask the shop"; the page never says "out of stock". The page is closed until the shopkeeper opens it, its link has 72 random bits, any product can be hidden, and a new link can replace the old one. The QR code is drawn in the browser, so the link is not sent to another service.
+- **Alternatives:** exact numbers; "in stock / out of stock"; a page that is on by default; a link with the shop's name or number in it.
+- **Why:** stock is an estimate, and a wrong number costs a customer a trip. Exact stock also tells competitors how fast things sell. Using the low end means the page errs towards "ask" instead of promising something that may be gone.
+- **What the public route gives out:** the shop's name, an optional WhatsApp number, how many days ago stock was last counted, and product names with labels. A test checks that no quantity, distributor or id is in it.
+- **Limits:** the rest of the API has no login yet, so the page must not be put on the internet before that is added.
+
 ## D-023: A new shop starts with a product list, and its own products win close calls
 
 - **Choice:** a new shop can load 519 common Indian products with one tap, built from Open Food Facts and Open Beauty Facts by strict rules and then read through by hand. With a list this long, label matching changed in three ways: the most specific name whose words are on the pack wins ("Vita Marie Gold" over "Marie Gold"); a product the shop already has wins a close call; and a doubt about size only is never settled by a guess, but shown as "is it one of these?".
