@@ -56,6 +56,7 @@ from .db import (
     make_engine,
     session_factory,
 )
+from .page_routes import register_page_routes
 from .schemas import (
     BarcodeOut,
     BoxOut,
@@ -618,7 +619,8 @@ def create_app(
         look_again(session, scan, waiting, keep_red=True)
         return scan_out(scan, session)
 
-    register_stock_routes(app, get_session, get_shop, get_product)
+    estimates = register_stock_routes(app, get_session, get_shop, get_product)
+    register_page_routes(app, get_session, get_shop, estimates)
     register_setup_routes(
         app, get_session, get_shop, get_product, insert_product, settings.max_upload_mb
     )
