@@ -1,0 +1,520 @@
+barcode,brand,product,variant,size,mrp,pack_type,units_per_pack,category,image_file,image_url,source
+8902080002283,7Up,7Up,,400 ml,,single,1,,,,open food facts
+8902080003075,7Up,Nimbooz,,345 ml,,single,1,,,,open food facts
+8902080334179,7Up,Nimbooz,,350 ml,,single,1,,,,open food facts
+8901725121747,Aashirvaad,Superior MP Atta,,1 kg,,single,1,,,,open food facts
+8901512540102,Act II,Classic Salted,,40 g,,single,1,,,,open food facts
+8901262071130,Amul,90% Bitter Intense Dark Chocolate,,150 g,,single,1,,,,open food facts
+8901262071864,Amul,99% Cacao Ultimate Dark Chocolate,,125 g,,single,1,,,,open food facts
+8901262090414,Amul,Amulya Dairy Whitener,,9 g,,single,1,,,,open food facts
+8901262090421,Amul,Amulya Dairy Whitener,,10 g,,single,1,,,,open food facts
+8901262070836,Amul,Bitter Chocolate,,150 g,,single,1,,,,open food facts
+8901262260947,Amul,Buffalo Milk A2,,500 ml,,single,1,,,,open food facts
+8901262010016,Amul,Butter,,100 g,,single,1,,,,open food facts
+8901262010320,Amul,Butter,,200 g,,single,1,,,,open food facts
+8901262200004,Amul,Buttermilk,,500 ml,,single,1,,,,open food facts
+8901262020039,Amul,Cheese,,200 g,,single,1,,,,open food facts
+8901262020015,Amul,Cheese Slices,,200 g,,single,1,,,,open food facts
+8901262020046,Amul,Cheese Slices,,100 g,,single,1,,,,open food facts
+8901262060011,Amul,Cheese Spread,,200 g,,single,1,,,,open food facts
+8901262172493,Amul,Chocochips Icecream,,540 g,,single,1,,,,open food facts
+8901262172448,Amul,Chocolate Brownie Ice Cream,,1 L,,single,1,,,,open food facts
+8901262200028,Amul,Dahi,,200 g,,single,1,,,,open food facts
+8901262070454,Amul,Dark Chocolate,,40 g,,single,1,,,,open food facts
+8901262070676,Amul,Dark Chocolate,,150 g,,single,1,,,,open food facts
+8901262151863,Amul,Fresh Cream,,250 ml,,single,1,,,,open food facts
+8901262030151,Amul,Ghee,,1 L,,single,1,,,,open food facts
+8901262151931,Amul,Kadhai Doodh,,200 ml,,single,1,,,,open food facts
+8901262151429,Amul,Kool Coffee,,200 ml,,single,1,,,,open food facts
+8901262151337,Amul,Kool Strawberry Milk,,200 ml,,single,1,,,,open food facts
+8901262151696,Amul,Lassi,,250 ml,,single,1,,,,open food facts
+8901262200189,Amul,Lassi,,200 ml,,single,1,,,,open food facts
+8901262180115,Amul,Malai Paneer Fresh,,200 g,,single,1,,,,open food facts
+8901262200196,Amul,Masti Spiced Buttermilk,,200 ml,,single,1,,,,open food facts
+8901262200233,Amul,Masti Spiced Buttermilk,,1 L,,single,1,,,,open food facts
+8901262071048,Amul,Sugar Free Chocolate,,150 g,,single,1,,,,open food facts
+8901262070324,Amul,Sugar Free Dark Chocolate,,35 g,,single,1,,,,open food facts
+8901262150064,Amul,Taaza Toned Milk,,1 L,,single,1,,,,open food facts
+8901262260121,Amul,Taaza Toned Milk,,500 ml,,single,1,,,,open food facts
+8901262202244,Amul,Tadka Chhach Probiotic Buttermilk,,300 ml,,single,1,,,,open food facts
+8901262010436,Amul,White Unsalted Butter,,100 g,,single,1,,,,open food facts
+8902579001438,Appy Fizz,Appy Fizz,,125 ml,,single,1,,,,open food facts
+8902579002039,Appy Fizz,Appy Fizz,,250 ml,,single,1,,,,open food facts
+8902080504060,Aquafina,Packaged Drinking Water,,1 L,,single,1,,,,open food facts
+8901220600686,Baidyanath,Honey,,500 ml,,single,1,,,,open food facts
+8906014765961,Bajaj,Almond Drops,,95 ml,,single,1,,,,open food facts
+8906010500337,Balaji,Aloo Sev,,22 g,,single,1,,,,open food facts
+8906010500344,Balaji,Aloo Sev,,48 g,,single,1,,,,open food facts
+8906010502041,Balaji,Bhel Mix,,22 g,,single,1,,,,open food facts
+8906010500511,Balaji,Chataka Pataka,,48 g,,single,1,,,,open food facts
+8906010500764,Balaji,Chataka Pataka,,25 g,,single,1,,,,open food facts
+8906010500870,Balaji,Cream Onion,,32 g,,single,1,,,,open food facts
+8906010501198,Balaji,Crunchem Pizzy Masala,,30 g,,single,1,,,,open food facts
+8906010501570,Balaji,Crunchex,,32 g,,single,1,,,,open food facts
+8906010503611,Balaji,Crunchex,,135 g,,single,1,,,,open food facts
+8906010500078,Balaji,Farali Chivda,,22 g,,single,1,,,,open food facts
+8906010500030,Balaji,Masala Masti,,30 g,,single,1,,,,open food facts
+8906010500047,Balaji,Masala Masti,,15 g,,single,1,,,,open food facts
+8906010500245,Balaji,Masala Sev Murmura,,40 g,,single,1,,,,open food facts
+8906010501259,Balaji,Masala Sev Murmura,,48 g,,single,1,,,,open food facts
+8906010500443,Balaji,Masala Shing,,40 g,,single,1,,,,open food facts
+8906010500559,Balaji,Mung Dal,,25 g,,single,1,,,,open food facts
+8906010502232,Balaji,Punjabi Tadka,,22 g,,single,1,,,,open food facts
+8906010500214,Balaji,Sev Murmura,,25 g,,single,1,,,,open food facts
+8906010500276,Balaji,Shing Bhujia,,25 g,,single,1,,,,open food facts
+8906010500863,Balaji,Shing Bhujia - Nimbu Chatka,,24 g,,single,1,,,,open food facts
+8906010500016,Balaji,Simply Salted,,30 g,,single,1,,,,open food facts
+8906010500368,Balaji,Tikha Mitha Mix,,30 g,,single,1,,,,open food facts
+8906010500566,Balaji,Tikha Mitha Mix,,500 g,,single,1,,,,open food facts
+8906010500900,Balaji,Wheelos Masala,,22 g,,single,1,,,,open food facts
+8905950003465,Bikaji,Bikaneri Bhujia,,35 g,,single,1,,,,open food facts
+8905950003892,Bikaji,Soya Sticks,,200 g,,single,1,,,,open food facts
+8901725013684,Bingo,Mad Angles Achaari Masti,,58 g,,single,1,,,,open food facts
+8901725013769,Bingo,Mad Angles Tomato Madness,,66 g,,single,1,,,,open food facts
+8901725004927,Bingo,Nachos Cheese,,72 g,,single,1,,,,open food facts
+8901725007508,Bingo,Potato Chips Chilli Sprinkled,,90 g,,single,1,,,,open food facts
+8901725007096,Bingo,Potato Chips Salted,,21.4 g,,single,1,,,,open food facts
+8901725118938,Bingo,Tedhe Medhe,,19.2 g,,single,1,,,,open food facts
+8904352003974,Biotique,Sun Shield Sandalwood,,190 ml,,single,1,,,,open food facts
+8906017290064,Bisleri,Packaged Drinking Water,,2 L,,single,1,,,,open food facts
+8906017290774,Bisleri,Soda,,750 ml,,single,1,,,,open food facts
+8906017290125,Bisleri,Vedica,,1 L,,single,1,,,,open food facts
+8901030818660,Boost,Boost,,500 g,,single,1,,,,open food facts
+8901030824227,Boost,Boost,,17 g,,single,1,,,,open food facts
+8901531300305,Boroline,Antiseptic Cream,,6 g,,single,1,,,,open food facts
+8901063016873,Britannia,50-50,,62.8 g,,single,1,,,,open food facts
+8901063016934,Britannia,50-50,,69.2 g,,single,1,,,,open food facts
+8901063017252,Britannia,50-50,,50 g,,single,1,,,,open food facts
+8901063367258,Britannia,50-50,,38 g,,single,1,,,,open food facts
+8901063017399,Britannia,50-50 Maska Chaska,,6 x 50 g,,single,1,,,,open food facts
+8901063139329,Britannia,Bourbon,,50 g,,single,1,,,,open food facts
+8901063139374,Britannia,Bourbon,,60 g,,single,1,,,,open food facts
+8901063363779,Britannia,Cake Fruity Fun,,50 g,,single,1,,,,open food facts
+8901063363359,Britannia,Cake Fudge It - Choco Brownie,,120 g,,single,1,,,,open food facts
+8901063363977,Britannia,Cake Gobbles Fruity Fun,,110 g,,single,1,,,,open food facts
+8901063401082,Britannia,Cheese Cube,,200 g,,single,1,,,,open food facts
+8901063032989,Britannia,Choco Stars,,68.9 g,,single,1,,,,open food facts
+8901063363809,Britannia,Gobbles Choco Chill Cake,,50 g,,single,1,,,,open food facts
+8901063363960,Britannia,Gobbles Chocolate Cake,,110 g,,single,1,,,,open food facts
+8901063370050,Britannia,Good Day Biscuits,,100 g,,single,1,,,,open food facts
+8901063092617,Britannia,Good Day Butter Cookies,,68 g,,single,1,,,,open food facts
+8901063092686,Britannia,Good Day Butter Cookies,,60 g,,single,1,,,,open food facts
+8901063092853,Britannia,Good Day Cashew Cookies,,30.2 g,,single,1,,,,open food facts
+8901063093287,Britannia,Good Day Cashew Cookies,,200 g,,single,1,,,,open food facts
+8901063093355,Britannia,Good Day Cashew Cookies,,600 g,,single,1,,,,open food facts
+8901063093409,Britannia,Good Day Cashew Cookies,,120 g,,single,1,,,,open food facts
+8901063093522,Britannia,Good Day Cashew Cookies,,52.5 g,,single,1,,,,open food facts
+8901063094154,Britannia,Good Day Pista Badam,,200 g,,single,1,,,,open food facts
+8901063029255,Britannia,Jim Jam Biscuits,,57 g,,single,1,,,,open food facts
+8901063029408,Britannia,Jim Jam Biscuits,,62 g,,single,1,,,,open food facts
+8901063029422,Britannia,Jim Jam Biscuits,,92 g,,single,1,,,,open food facts
+8901063029316,Britannia,Jim Jam Pops,,350 g,,single,1,,,,open food facts
+8901063155534,Britannia,Krunch ChocoChips,,60 g,,single,1,,,,open food facts
+8901063019171,Britannia,Little Hearts,,13 g,,single,1,,,,open food facts
+8901063019027,Britannia,Little Hearts Classic,,75 g,,single,1,,,,open food facts
+8901063019232,Britannia,Little Hearts Classic Crunch,,30.1 g,,single,1,,,,open food facts
+8901063162327,Britannia,Marie Gold,,78 g,,single,1,,,,open food facts
+8901063162419,Britannia,Marie Gold,,74.5 g,,single,1,,,,open food facts
+8901063162532,Britannia,Marie Gold,,33 g,,single,1,,,,open food facts
+8901063162549,Britannia,Marie Gold,,30.8 g,,single,1,,,,open food facts
+8901063162600,Britannia,Marie Gold,,117 g,,single,1,,,,open food facts
+8901063162914,Britannia,Marie Gold,,64 g,,single,1,,,,open food facts
+8901063367319,Britannia,Maska Chaska,,38 g,,single,1,,,,open food facts
+8901063136434,Britannia,Milk Bikis,,100 g,,single,1,,,,open food facts
+8901063012554,Britannia,Milk Bikis Classic,,115 g,,single,1,,,,open food facts
+8901063035232,Britannia,Milk Bikis Milk Cream,,112.8 g,,single,1,,,,open food facts
+8901063142015,Britannia,NutriChoice Digestive,,100 g,,single,1,,,,open food facts
+8901063142244,Britannia,NutriChoice Zero,,100 g,,single,1,,,,open food facts
+8901063155442,Britannia,Tiger Krunch ChocoChips,,31.5 g,,single,1,,,,open food facts
+8901063155619,Britannia,Tiger Krunch ChocoChips,,60 g,,single,1,,,,open food facts
+8901063155497,Britannia,Tiger Krunch Coconut,,75 g,,single,1,,,,open food facts
+8901063325036,Britannia,Toastea,,250 g,,single,1,,,,open food facts
+8901063325753,Britannia,Toastea Premium Bake Rusk With Real Elaichi,,183 g,,single,1,,,,open food facts
+8901063032927,Britannia,Treat Burst,,14 g,,single,1,,,,open food facts
+8901063033689,Britannia,Treat Choco Creme Biscuits,,51 g,,single,1,,,,open food facts
+8901063032446,Britannia,Treat Croissant Coco Cream Bauli,,45 g,,single,1,,,,open food facts
+8901063014145,Britannia,Vita Marie Gold,,150 g,,single,1,,,,open food facts
+8901063014299,Britannia,Vita Marie Gold,,248 g,,single,1,,,,open food facts
+8901063014459,Britannia,Vita Marie Gold,,166.8 g,,single,1,,,,open food facts
+7622202318078,Cadbury,5 Star Chocolate Bar,,18 g,,single,1,,,,open food facts
+7622202818462,Cadbury,5 Star Softer Bar,,35.2 g,,single,1,,,,open food facts
+7622202294365,Cadbury,Bournville Classic,,30 g,,single,1,,,,open food facts
+7622202030819,Cadbury,Bournville Cranberry,,80 g,,single,1,,,,open food facts
+7622202294396,Cadbury,Bournville Fruit & Nut,,30 g,,single,1,,,,open food facts
+7622202325960,Cadbury,Bournville Intense 70% Dark,,75 g,,single,1,,,,open food facts
+7622202329630,Cadbury,Brownie,,3 x 38 g,,single,1,,,,open food facts
+7622202818783,Cadbury,Choco Layered Cake,,19 g,,single,1,,,,open food facts
+7622202216916,Cadbury,Chocobakes,,17 g,,single,1,,,,open food facts
+7622202819445,Cadbury,Crispello,,14.1 g,,single,1,,,,open food facts
+7622202025426,Cadbury,Dairy Milk,,134 g,,single,1,,,,open food facts
+7622202237942,Cadbury,Dairy Milk,,12.5 g,,single,1,,,,open food facts
+7622202245589,Cadbury,Dairy Milk,,46 g,,single,1,,,,open food facts
+7622202272639,Cadbury,Dairy Milk,,21 g,,single,1,,,,open food facts
+7622202334009,Cadbury,Dairy Milk,,11 g,,single,1,,,,open food facts
+7622202346385,Cadbury,Dairy Milk,,100 g,,single,1,,,,open food facts
+7622202818301,Cadbury,Dairy Milk,,6.1 g,,single,1,,,,open food facts
+7622202818332,Cadbury,Dairy Milk,,12 g,,single,1,,,,open food facts
+7622202815096,Cadbury,Dairy Milk Crackle Chocolate,,10.5 g,,single,1,,,,open food facts
+7622202324604,Cadbury,Dairy Milk Family,,112 g,,single,1,,,,open food facts
+7622202271861,Cadbury,Dairy Milk Silk Bubbly Chocolate,,46 g,,single,1,,,,open food facts
+7622202326172,Cadbury,Dairy Milk Silk Roast Almond,,52 g,,single,1,,,,open food facts
+7622202216695,Cadbury,Gems,,7.11 g,,single,1,,,,open food facts
+7622202216749,Cadbury,Gems,,23.7 g,,single,1,,,,open food facts
+7622202031618,Cadbury,Nutties,,30 g,,single,1,,,,open food facts
+7622202225512,Cadbury,Original Oreo,,41.75 g,,single,1,,,,open food facts
+7622202334511,Cadbury,Perk,,10.3 g,,single,1,,,,open food facts
+8904132975392,Campa,Cola,,200 ml,,single,1,,,,open food facts
+8904132975408,Campa,Cola,,500 ml,,single,1,,,,open food facts
+8904132976368,Campa,Energy Gold Boost,,185 ml,,single,1,,,,open food facts
+8904132975507,Campa,Orange,,500 ml,,single,1,,,,open food facts
+8901192205100,Catch,Chat Masala,,100 g,,single,1,,,,open food facts
+8901192205261,Catch,Ginger Garlic - Culinary Paste,,200 g,,single,1,,,,open food facts
+8901192001207,Catch,Sprinkler Black Salt,,200 g,,single,1,,,,open food facts
+8902979050913,Cavin's,Chocolate Milkshake,,180 ml,,single,1,,,,open food facts
+8902979001724,Cavin's,Masala Chaasa,,180 ml,,single,1,,,,open food facts
+8902979051071,Cavin's,Rose Lassi,,180 ml,,single,1,,,,open food facts
+8906005274069,Cetaphil,Gentle Skin Cleanser,,250 ml,,single,1,,,,open food facts
+8906005274106,Cetaphil,Gentle Skin Cleanser,,125 ml,,single,1,,,,open food facts
+8906005274137,Cetaphil,Moisturising Lotion,,100 ml,,single,1,,,,open food facts
+8906005274144,Cetaphil,Moisturizing Lotion,,500 ml,,single,1,,,,open food facts
+8904071700192,Chheda's,Golden Potato Chips,,170 g,,single,1,,,,open food facts
+8904071700024,Chheda's,Salt-n-Pepper Banana Chips,,150 g,,single,1,,,,open food facts
+8901595862726,Ching's,Dark Soy Sauce,,210 g,,single,1,,,,open food facts
+8901595862818,Ching's,Dark Soy Sauce,,90 g,,single,1,,,,open food facts
+8901595862962,Ching's,Schezwan Chutney,,250 g,,single,1,,,,open food facts
+8901595863013,Ching's,Schezwan Chutney,,30 g,,single,1,,,,open food facts
+8901595863280,Ching's,Schezwan Chutney,,600 g,,single,1,,,,open food facts
+8901595851218,Ching's,Veg Hakka Noodles,,140 g,,single,1,,,,open food facts
+8901595972142,Ching's,Veg Manchurian Masala,,20 g,,single,1,,,,open food facts
+8901117250352,Cipla,Oral Rehydration Salts,,21 g,,single,1,,,,open food facts
+8901117250000,Cipla,Prolyte ORS Orange,,200 ml,,single,1,,,,open food facts
+8901030896361,Closeup,Closeup,,2 x 150 g,,single,1,,,,open food facts
+8901764012303,Coca-Cola,Coca-Cola,,1 L,,single,1,,,,open food facts
+8901764012471,Coca-Cola,Coca-Cola,,475 ml,,single,1,,,,open food facts
+8901764012914,Coca-Cola,Coca-Cola,,250 ml,,single,1,,,,open food facts
+8901764061189,Coca-Cola,Coca-Cola,,180 ml,,single,1,,,,open food facts
+8901764061103,Coca-Cola,Diet Coke,,330 ml,,single,1,,,,open food facts
+8901764011252,Coca-Cola,Original Taste,,300 ml,,single,1,,,,open food facts
+8901764112270,Coca-Cola,Zero Sugar,,750 ml,,single,1,,,,open food facts
+8901314543653,Colgate,Maxfresh,,450 g,,single,1,,,,open food facts
+8901314765352,Colgate,Strong Teeth,,100 g,,single,1,,,,open food facts
+8901207040337,Dabur,Chyawanprash Awaleha,,950 g,,single,1,,,,open food facts
+8901207004094,Dabur,Gulabari Rose Glow Face Cleanser,,100 ml,,single,1,,,,open food facts
+8901207025372,Dabur,Honey,,500 g,,single,1,,,,open food facts
+8901207026553,Dabur,Honey,,225 g,,single,1,,,,open food facts
+8901207005527,Dabur,Honey Squeezy,,400 g,,single,1,,,,open food facts
+89009741,Dabur,Lal Dant Manjan Tooth Powder,,50 g,,single,1,,,,open food facts
+8901207033414,Dabur,Meswak,,300 g,,single,1,,,,open food facts
+8901207037955,Dabur,Odomos Naturals,,23 g,,single,1,,,,open food facts
+8901207027253,Dabur,Red Toothpaste,,100 g,,single,1,,,,open food facts
+8901207038457,Dabur,Vatika Enriched Coconut Hair Oil,,405 ml,,single,1,,,,open food facts
+8901396602361,Dettol,Hand Sanitizer,,47 ml,,single,1,,,,open food facts
+8901396368205,Dettol,Icy Cool Body Wash,,250 ml,,single,1,,,,open food facts
+8901396324584,Dettol,Liquid Handwash,,200 ml,,single,1,,,,open food facts
+8901396389675,Dettol,Original Liquid Handwash,,675 ml,,single,1,,,,open food facts
+8901396381501,Dettol,Sanitizer,,25 ml,,single,1,,,,open food facts
+8901030795589,Dove,Cream Beauty Bar,,100 g,,single,1,,,,open food facts
+8906009803777,Dukes,Waffy - Choco Wafer Roll,,250 g,,single,1,,,,open food facts
+8901248773065,Emami,Dantveer Toothpaste,,400 g,,single,1,,,,open food facts
+8901571010790,Eno,Fruit Salt,,5 g,,single,1,,,,open food facts
+8901571006854,Eno,Fruit Salt Lemon,,5 g,,single,1,,,,open food facts
+8901786060504,Everest,Chaat Masala,,50 g,,single,1,,,,open food facts
+8901786061006,Everest,Chaat Masala,,100 g,,single,1,,,,open food facts
+8901786240500,Everest,Cumin Jeera,,50 g,,single,1,,,,open food facts
+8901786270507,Everest,Dry Mango Powder,,50 g,,single,1,,,,open food facts
+8901786140503,Everest,Shahi Biryani Masala Mixed Powder,,50 g,,single,1,,,,open food facts
+8901764022302,Fanta,Fanta,,1 L,,single,1,,,,open food facts
+8901764022913,Fanta,Fanta,,250 ml,,single,1,,,,open food facts
+8908001158480,Fogg,Imperial Fragrance Body Spray,,120 ml,,single,1,,,,open food facts
+8906007289085,Fortune,Chakki Atta,,5 kg,,single,1,,,,open food facts
+8906007280945,Fortune,Mustard Oil,,500 ml,,single,1,,,,open food facts
+8906007280969,Fortune,Premium Kachi Ghani Pure Mustard Oil,,1 L,,single,1,,,,open food facts
+8906007280693,Fortune,Rice Bran Oil,,1 L,,single,1,,,,open food facts
+8906007283120,Fortune,Soya Chunks,,1 kg,,single,1,,,,open food facts
+8906007283144,Fortune,Soya Chunks,,225 g,,single,1,,,,open food facts
+8906007280037,Fortune,Soya Health Refined Oil,,1 L,,single,1,,,,open food facts
+8906008811131,Fortune,Suji Semolina Rawa,,500 g,,single,1,,,,open food facts
+8906035030055,Freedom,Refined Sunflower Oil,,1 L,,single,1,,,,open food facts
+8906035030826,Freedom,Rice Bran Oil,,1 L,,single,1,,,,open food facts
+8902579103057,Frooti,Frooti,,300 ml,,single,1,,,,open food facts
+8902579000370,Frooti,Mango Drink,,150 ml,,single,1,,,,open food facts
+8901526005161,Garnier,Bright Complete Vitamin C Serum Cream,,23 g,,single,1,,,,open food facts
+8901526006359,Garnier,Men Turbo Bright Face Wash,,50 g,,single,1,,,,open food facts
+8901542016226,Glucon-D,Regular,,125 g,,single,1,,,,open food facts
+8901023003622,Godrej,Cinthol Lemon Soap,,75 g,,single,1,,,,open food facts
+8901023000034,Godrej,Cinthol Original Soap,,100 g,,single,1,,,,open food facts
+8901023005398,Godrej,Shikakai Soap,,50 g,,single,1,,,,open food facts
+8906001023043,Gowardhan,Pure Cow Ghee,,500 ml,,single,1,,,,open food facts
+8906001023050,Gowardhan,Pure Cow Ghee,,200 ml,,single,1,,,,open food facts
+8904063240057,Haldiram's,Aloo Bhujia,,42 g,,single,1,,,,open food facts
+8904004400687,Haldiram's,Aloo Bhujia Sev,,20 g,,single,1,,,,open food facts
+8904004400731,Haldiram's,Aloo Bhujia Sev,,200 g,,single,1,,,,open food facts
+8904063200051,Haldiram's,Bhujia,,200 g,,single,1,,,,open food facts
+8904063230010,Haldiram's,Bhujia,,400 g,,single,1,,,,open food facts
+8904004407860,Haldiram's,Chatpata Matar,,18 g,,single,1,,,,open food facts
+8904004402421,Haldiram's,Halke Fulke Salted Potato Chips,,15 g,,single,1,,,,open food facts
+8904004400977,Haldiram's,Indian Snacks Mixture,,400 g,,single,1,,,,open food facts
+8904004401134,Haldiram's,Khatta Sweet And Salty Mix,,400 g,,single,1,,,,open food facts
+8904004403725,Haldiram's,Moong Dal,,35 g,,single,1,,,,open food facts
+8904004403732,Haldiram's,Moong Dal,,200 g,,single,1,,,,open food facts
+8904004411003,Haldiram's,Rusky,,250 g,,single,1,,,,open food facts
+8904004404647,Haldiram's,Salted Peanuts,,200 g,,single,1,,,,open food facts
+8904063240149,Haldiram's,Salted Peanuts,,38 g,,single,1,,,,open food facts
+8904004403671,Haldiram's,Shing Bhujia,,40 g,,single,1,,,,open food facts
+8904063260024,Haldiram's,Snac Lite! Soya Katori Masala Dhamaka,,21 g,,single,1,,,,open food facts
+8904004400236,Haldiram's,Soya Sticks,,22 g,,single,1,,,,open food facts
+8904004400250,Haldiram's,Soya Sticks,,200 g,,single,1,,,,open food facts
+8901071702102,Hershey's,Cocoa,,70 g,,single,1,,,,open food facts
+8901071211161,Hershey's,Cocoa Powder,,225 g,,single,1,,,,open food facts
+8901071705448,Hershey's,Genuine Syrup Chocolate,,600 g,,single,1,,,,open food facts
+8901071702744,Hershey's,Hot Chocolate,,240 g,,single,1,,,,open food facts
+8901071732451,Hershey's,Milk Shake Almond,,180 ml,,single,1,,,,open food facts
+8901071701372,Hershey's,Spreads,,350 g,,single,1,,,,open food facts
+8901138511494,Himalaya,Baby Cream,,100 ml,,single,1,,,,open food facts
+8901138513153,Himalaya,Baby Powder,,200 g,,single,1,,,,open food facts
+8901138508142,Himalaya,Body Lotion,,200 ml,,single,1,,,,open food facts
+8901138836108,Himalaya,Complete Care Toothpaste,,150 g,,single,1,,,,open food facts
+8901138511449,Himalaya,Gentle Baby Shampoo,,100 ml,,single,1,,,,open food facts
+8901138848477,Himalaya,Kesar Face Gel,,100 ml,,single,1,,,,open food facts
+8901138509231,Himalaya,Lip Balm,,10 g,,single,1,,,,open food facts
+8901138110666,Himalaya,Liv.52,,200 ml,,single,1,,,,open food facts
+8901138505530,Himalaya,Moisturizing Aloe Vera Face Wash,,100 ml,,single,1,,,,open food facts
+8901138513627,Himalaya,Neem Face Wash,,15 ml,,single,1,,,,open food facts
+8901138509217,Himalaya,Oil Clear Lemon Face Wash,,50 ml,,single,1,,,,open food facts
+8901138847326,Himalaya,Pure Hands Orange,,85 ml,,single,1,,,,open food facts
+8901138847920,Himalaya,Saunf Mouthwash,,215 ml,,single,1,,,,open food facts
+8901030976032,Horlicks,Classic Malt,,500 g,,single,1,,,,open food facts
+8901030976063,Horlicks,Horlicks,,1 kg,,single,1,,,,open food facts
+8909106018280,Horlicks,Horlicks,,10 g,,single,1,,,,open food facts
+8901012117019,Johnson's,Milk+Rice Cream,,100 g,,single,1,,,,open food facts
+8906014201308,Keo Karpin,Hair Oil,,200 ml,,single,1,,,,open food facts
+8901764072277,Kinley,Strong Soda Original,,750 ml,,single,1,,,,open food facts
+8901030532719,Kissan,Fresh Tomato Ketchup,,500 g,,single,1,,,,open food facts
+8901030897542,Kissan,Fresh Tomato Ketchup,,90 g,,single,1,,,,open food facts
+8901030902932,Kissan,Fresh Tomato Ketchup,,850 g,,single,1,,,,open food facts
+8901030926471,Kissan,Mango Jam,,490 g,,single,1,,,,open food facts
+8901030831690,Kissan,Mixed Fruit Jam,,200 g,,single,1,,,,open food facts
+8901030922787,Kissan,Mixed Fruit Jam,,90 g,,single,1,,,,open food facts
+8901030953200,Kissan,No Onion No Garlic Tomato Ketchup,,850 g,,single,1,,,,open food facts
+8901030980053,Kissan,Peanut Butter Crunchy,,350 g,,single,1,,,,open food facts
+8901030953217,Kissan,Sweet & Spicy Sauce,,850 g,,single,1,,,,open food facts
+8909106021792,Kissan,Tomato Ketchup,,80 g,,single,1,,,,open food facts
+8901058005233,KitKat,Mini Chocolate Coated Wafer,,11.9 g,,single,1,,,,open food facts
+8901030902383,Knorr,Manchow Veg,,11 g,,single,1,,,,open food facts
+8901030902376,Knorr,Mixed Vegetable Soup,,9.5 g,,single,1,,,,open food facts
+8901030919305,Knorr,Pizza & Pasta Sauce,,200 g,,single,1,,,,open food facts
+8901030987007,Knorr,Schezwan Sauce,,200 g,,single,1,,,,open food facts
+8909106048591,Knorr,Sweet Corn Veg,,9.5 g,,single,1,,,,open food facts
+8901491100045,Kurkure,Jowar Puffs,,50 g,,single,1,,,,open food facts
+8901491361026,Kurkure,Masala Munch,,41.5 g,,single,1,,,,open food facts
+8901491365666,Kurkure,Puffcorn,,16 g,,single,1,,,,open food facts
+8901491365703,Kurkure,Puffcorn,,31.2 g,,single,1,,,,open food facts
+8901491366052,Kurkure,Puffcorn,,58 g,,single,1,,,,open food facts
+8901491366229,Kurkure,Solid Masti Masala Twisteez Crisps,,61 g,,single,1,,,,open food facts
+8901491001076,Lay's,American Style Cream & Onion,,73 g,,single,1,,,,open food facts
+8901491100250,Lay's,American Style Cream & Onion,,52.9 g,,single,1,,,,open food facts
+8901491101813,Lay's,American Style Cream & Onion,,55 g,,single,1,,,,open food facts
+8901491502030,Lay's,American Style Cream & Onion,,12.3 g,,single,1,,,,open food facts
+8901491503037,Lay's,American Style Cream & Onion,,24 g,,single,1,,,,open food facts
+8901491001021,Lay's,Classic Salted,,90 g,,single,1,,,,open food facts
+8901491101837,Lay's,Classic Salted,,50 g,,single,1,,,,open food facts
+8901491000789,Lay's,India's Magic Masala,,90 g,,single,1,,,,open food facts
+8901491503020,Lay's,India's Magic Masala,,26.5 g,,single,1,,,,open food facts
+8901491001809,Lay's,Sizzlin Hot,,52.9 g,,single,1,,,,open food facts
+8901491503044,Lay's,Spanish Tomato Tango,,26.5 g,,single,1,,,,open food facts
+8901491003124,Lay's,West Indies Hot 'n' Sweet Chilli,,90 g,,single,1,,,,open food facts
+8901491502054,Lay's,West Indies Hot 'n' Sweet Chilli,,11 g,,single,1,,,,open food facts
+8901491503051,Lay's,West Indies Hot 'n' Sweet Chilli,,25 g,,single,1,,,,open food facts
+8901491504782,Lay's,West Indies Hot 'n' Sweet Chilli,,58 g,,single,1,,,,open food facts
+89000601,Limca,Limca,,500 ml,,single,1,,,,open food facts
+8901012132050,Listerine,Mouthwash,,250 ml,,single,1,,,,open food facts
+8901123001214,Lotte,Choco Pie,,23 g,,single,1,,,,open food facts
+8901123005397,Lotte,Choco Pie,,168 g,,single,1,,,,open food facts
+8901123005403,Lotte,Choco Pie,,336 g,,single,1,,,,open food facts
+8901764092800,Maaza,Maaza,,250 ml,,single,1,,,,open food facts
+8901764175015,Maaza,Maaza,,125 ml,,single,1,,,,open food facts
+8901764092305,Maaza,Original,,1.2 L,,single,1,,,,open food facts
+8901764175022,Maaza,Refresh Mango Drink,,150 ml,,single,1,,,,open food facts
+8901058901559,Maggi,2-Minute Noodles,,280 g,,single,1,,,,open food facts
+8901058023800,Maggi,2-minute Noodles Masala,,8 x 70 g,,single,1,,,,open food facts
+8901058023787,Maggi,2-minute Noodles Masala Taste,,140 g,,single,1,,,,open food facts
+8901058010619,Maggi,Cheese Noodles,,304 g,,single,1,,,,open food facts
+8901058024425,Maggi,Double Masala Noodles,,95 g,,single,1,,,,open food facts
+8901058013658,Maggi,Hot And Sweet Tomato Chilli Sauce,,500 g,,single,1,,,,open food facts
+8901058009729,Maggi,Masala Veg Atta Noodles,,72.5 g,,single,1,,,,open food facts
+8901058025392,Maggi,Masala-ae-Magic,,6 g,,single,1,,,,open food facts
+8901058003000,Maggi,Pazzta Cheese Macaroni,,75 g,,single,1,,,,open food facts
+8901058003017,Maggi,Pazzta Masala Penne,,69.5 g,,single,1,,,,open food facts
+8901058016222,Maggi,Pichkoo Rich Tomato Ketchup,,75 g,,single,1,,,,open food facts
+89080443,Maggi,Tomato Sauce,,200 g,,single,1,,,,open food facts
+8904417317244,Mamaearth,Body Lotion,,400 ml,,single,1,,,,open food facts
+8906087772941,Mamaearth,Hydra Gel,,50 g,,single,1,,,,open food facts
+8906087772491,Mamaearth,Onion Hair Oil,,250 ml,,single,1,,,,open food facts
+8906087779032,Mamaearth,Rice Dewy Bright Face Wash,,100 ml,,single,1,,,,open food facts
+8906087770671,Mamaearth,Ubtan Face Wash,,100 g,,single,1,,,,open food facts
+8904417305258,Mamaearth,Vitamin C Daily Glow Sunscreen,,50 g,,single,1,,,,open food facts
+8901044200284,Mapro,Mixed Fruit Jam,,1 kg,,single,1,,,,open food facts
+8901058021950,Milkmaid,Condensed Milk,,190 g,,single,1,,,,open food facts
+8901058903959,Milkmaid,Condensed Milk,,380 g,,single,1,,,,open food facts
+8904083300144,Milky Mist,Cream,,250 ml,,single,1,,,,open food facts
+8904083303077,Milky Mist,Farm Fresh Sahi Plain Yoghurt,,1 kg,,single,1,,,,open food facts
+8904083302100,Milky Mist,Fruit Yogurt Blueberry,,100 g,,single,1,,,,open food facts
+8904083302292,Milky Mist,Greek Yogurt,,100 g,,single,1,,,,open food facts
+8904083300106,Milky Mist,Paneer,,200 g,,single,1,,,,open food facts
+89008492,Milkybar,Milkybar,,10 g,,single,1,,,,open food facts
+8901058903966,Milkybar,Moosha,,38 g,,single,1,,,,open food facts
+8901764362309,Minute Maid,Pulpy Orange,,1 L,,single,1,,,,open food facts
+8901764362804,Minute Maid,Pulpy Orange,,250 ml,,single,1,,,,open food facts
+8902080204052,Mirinda,Orange,,750 ml,,single,1,,,,open food facts
+8901648019725,Mother Dairy,Ghee,,200 ml,,single,1,,,,open food facts
+8901648002444,Mother Dairy,Probiotic Tadka Chach,,270 ml,,single,1,,,,open food facts
+8902080364589,Mountain Dew,Mountain Dew,,400 ml,,single,1,,,,open food facts
+8901042967325,MTR,Poha,,60 g,,single,1,,,,open food facts
+8901058005080,Munch,Max,,38.5 g,,single,1,,,,open food facts
+89009802,Munch,Munch,,8.9 g,,single,1,,,,open food facts
+8901058022179,Munch,Munch,,17.4 g,,single,1,,,,open food facts
+8901287208894,Mysore Sandal,Herbal Handwash,,250 ml,,single,1,,,,open food facts
+8901287199956,Mysore Sandal,Tulsi Herbal Handwash,,250 ml,,single,1,,,,open food facts
+8906036673596,Nandini,GoodLife Toned Milk,,500 ml,,single,1,,,,open food facts
+8906036673602,Nandini,GoodLife Toned Milk,,1 L,,single,1,,,,open food facts
+8901058898330,Nescafe,Choco Mocha,,180 ml,,single,1,,,,open food facts
+8901058004700,Nescafe,Classic Coffee,,90 g,,single,1,,,,open food facts
+89009949,Nescafe,Classic Instant Coffee,,45 g,,single,1,,,,open food facts
+8901058007169,Nescafe,Classic Instant Coffee,,4 g,,single,1,,,,open food facts
+8901058867015,Nescafe,Gold Blend Instant Coffee,,50 g,,single,1,,,,open food facts
+8901058861921,Nestle,Milkybar,,42 g,,single,1,,,,open food facts
+8901088210577,Nihar,Hair Oil,,175 ml,,single,1,,,,open food facts
+8904256009812,Nivea,Body Lotion Aloe Hydration,,600 ml,,single,1,,,,open food facts
+8904256010139,Nivea,Body Lotion Aloe Hydration,,120 ml,,single,1,,,,open food facts
+8904256000109,Nivea,Cocoa Nourish,,400 ml,,single,1,,,,open food facts
+8904256003667,Nivea,Shea Smooth,,75 ml,,single,1,,,,open food facts
+8901542001307,Nycil,Germ Expert Classic,,150 g,,single,1,,,,open food facts
+89006610,Orbit,Chewing Gum,,22 g,,single,1,,,,open food facts
+89006627,Orbit,Mixed Fruit Chewing Gum,,22 g,,single,1,,,,open food facts
+8906080603280,Paper Boat,Green Apple Sparkling Water,,600 ml,,single,1,,,,open food facts
+8906080604690,Paper Boat,Swing Coconut Water,,270 ml,,single,1,,,,open food facts
+8906080604751,Paper Boat,Swing Coconut Water Drink,,1.2 L,,single,1,,,,open food facts
+8906080601774,Paper Boat,Swing Juicier Drink,,125 ml,,single,1,,,,open food facts
+8906080603914,Paper Boat,Swing Pomegranate,,250 ml,,single,1,,,,open food facts
+8901088150095,Parachute,Advanced Gold Coconut Hair Oil,,280 ml,,single,1,,,,open food facts
+8901088064576,Parachute,Body Lotion Coconut Milk & Honey,,400 ml,,single,1,,,,open food facts
+89002940,Parachute,Coconut Oil,,100 ml,,single,1,,,,open food facts
+8901088000345,Parachute,Coconut Oil,,200 ml,,single,1,,,,open food facts
+8901088080293,Parachute,Coconut Oil,,250 ml,,single,1,,,,open food facts
+8901088102872,Parachute,Coconut Oil,,600 ml,,single,1,,,,open food facts
+8901088047142,Parachute,Coconut Oil 100% Pure,,250 ml,,single,1,,,,open food facts
+8901088023573,Parachute,Men Hair Cream,,100 g,,single,1,,,,open food facts
+8901277015327,Park Avenue,Signature Collection Neo,,220 ml,,single,1,,,,open food facts
+8901277014481,Park Avenue,Signature Collection Voyage Body Spray,,156 g,,single,1,,,,open food facts
+8901719119385,Parle,20-20 Nice,,68.75 g,,single,1,,,,open food facts
+8901719129988,Parle,Happy Happy Biscuits,,31.5 g,,single,1,,,,open food facts
+8901719100369,Parle,Hide & Seek,,33 g,,single,1,,,,open food facts
+8901719105913,Parle,Hide & Seek,,120 g,,single,1,,,,open food facts
+8901719117183,Parle,Hide & Seek,,100 g,,single,1,,,,open food facts
+8901719127366,Parle,Hide & Seek Choco Rolls,,250 g,,single,1,,,,open food facts
+8901719130144,Parle,Hide & Seek Cookies,,412.5 g,,single,1,,,,open food facts
+8901719135217,Parle,Krackjack,,28.35 g,,single,1,,,,open food facts
+8901719135248,Parle,Krackjack,,56.7 g,,single,1,,,,open food facts
+8901719135255,Parle,Krackjack,,69.3 g,,single,1,,,,open food facts
+8901719134975,Parle,Marie,,800 g,,single,1,,,,open food facts
+8901719128325,Parle,Milk Shakti,,75 g,,single,1,,,,open food facts
+8901719123795,Parle,Monaco,,200 g,,single,1,,,,open food facts
+8901719123801,Parle,Monaco,,400 g,,single,1,,,,open food facts
+8901719121746,Parle,Parle-G,,55 g,,single,1,,,,open food facts
+8901719123870,Parle,Parle-G,,250 g,,single,1,,,,open food facts
+8901719131219,Parle,Parle-G,,800 g,,single,1,,,,open food facts
+8901719134852,Parle,Parle-G,,90 g,,single,1,,,,open food facts
+8901719134845,Parle,Parle-G Biscuit,,45 g,,single,1,,,,open food facts
+8901719134937,Parle,Parle-G Dark Biscuits,,50 g,,single,1,,,,open food facts
+8901719135767,Parle,Parle-G Royale,,48 g,,single,1,,,,open food facts
+8902579002497,Parle,Smoodh Chocolate Milk,,150 ml,,single,1,,,,open food facts
+8902579203016,Parle Agro,Packaged Drinking Water,,1 L,,single,1,,,,open food facts
+8906032019664,Patanjali,Aarogya Multigrain Biscuits,,75 g,,single,1,,,,open food facts
+8904422702233,Patanjali,Cow Ghee,,1 L,,single,1,,,,open food facts
+8904109450327,Patanjali,Dant Kanti Natural Toothpaste,,200 g,,single,1,,,,open food facts
+8906032018513,Patanjali,Doodh Biscuits,,35 g,,single,1,,,,open food facts
+8904109449239,Patanjali,Honey,,1 kg,,single,1,,,,open food facts
+8904422700819,Patanjali,Honey,,100 g,,single,1,,,,open food facts
+8904100018816,Patanjali,Kesh Kanti Hair Cleanser,,5.5 ml,,single,1,,,,open food facts
+8904422711365,Patanjali,Nariyal Biscuit,,68 g,,single,1,,,,open food facts
+8906032019671,Patanjali,Nariyal Biscuits,,75 g,,single,1,,,,open food facts
+8904109400643,Patanjali,Saundarya Aloe Vera Gel,,150 ml,,single,1,,,,open food facts
+8904109498923,Patanjali,Saundarya Aloe Vera Gel,,150 g,,single,1,,,,open food facts
+8901030753992,Pears,Naturale Body Wash,,250 ml,,single,1,,,,open food facts
+8901030871030,Pears,Oil-Clear Glow,,75 g,,single,1,,,,open food facts
+8901030766947,Pears,Pure And Gentle Bathing Bar,,100 g,,single,1,,,,open food facts
+8902080104581,Pepsi,Pepsi,,400 ml,,single,1,,,,open food facts
+8902080001828,Pepsi,Zero Sugar,,400 ml,,single,1,,,,open food facts
+8902080704057,PepsiCo,Lehar Soda,,750 ml,,single,1,,,,open food facts
+8901764052910,PepsiCo,Limca,,100 ml,,single,1,,,,open food facts
+8901030868993,Pond's,Dreamflower,,400 g,,single,1,,,,open food facts
+8901030531897,Pond's,Dreamflower Fragrant Talcum Powder,,200 g,,single,1,,,,open food facts
+8909106010772,Pond's,Dreamflower Fragrant Talcum Powder,,19 g,,single,1,,,,open food facts
+8901030702884,Pond's,Hyaluronic Super Light Gel,,50 ml,,single,1,,,,open food facts
+8901030865466,Pond's,Light Moisturiser For Soft Glowing Skin,,50 ml,,single,1,,,,open food facts
+8901030865411,Pond's,Light Moisturizer,,200 ml,,single,1,,,,open food facts
+8901030883255,Pond's,Super Light Gel Hydrated Glow,,200 ml,,single,1,,,,open food facts
+8901491103794,Quaker,Oats,,400 g,,single,1,,,,open food facts
+8901491103800,Quaker,Oats,,1 kg,,single,1,,,,open food facts
+8901491702409,Quaker,Oats,,600 g,,single,1,,,,open food facts
+8901491702546,Quaker,Oats Multigrain,,600 g,,single,1,,,,open food facts
+8901207014321,Real,Coconut Water,,200 ml,,single,1,,,,open food facts
+8901207053634,Real,Coconut Water,,1 L,,single,1,,,,open food facts
+8901207004407,Real,Guava Juice,,1 L,,single,1,,,,open food facts
+8901088894128,Saffola,Forest Honey,,350 g,,single,1,,,,open food facts
+8901088069083,Saffola,Honey,,1 kg,,single,1,,,,open food facts
+8901088068734,Saffola,Masala Oats - Classic Masala,,38 g,,single,1,,,,open food facts
+8901088068758,Saffola,Masala Veggie Twist Oats,,38 g,,single,1,,,,open food facts
+8901088050562,Saffola,Oats,,400 g,,single,1,,,,open food facts
+8901088213608,Saffola,Oats,,1 kg,,single,1,,,,open food facts
+8906016350141,Samrat,MP Chakki Atta,,5 kg,,single,1,,,,open food facts
+8906016355764,Samrat,Sooji,,500 g,,single,1,,,,open food facts
+8901571013272,Sensodyne,Mouthwash,,100 ml,,single,1,,,,open food facts
+8901571010844,Sensodyne,Repair & Protect,,100 g,,single,1,,,,open food facts
+8902579003456,Smoodh,Chaas,,180 ml,,single,1,,,,open food facts
+8902579002299,Smoodh,Chocolate,,80 ml,,single,1,,,,open food facts
+8902579002329,Smoodh,Toffee Caramel,,80 ml,,single,1,,,,open food facts
+8906002482450,Snickers,Chocolate Bar,,45 g,,single,1,,,,open food facts
+8906002482481,Snickers,Snickers,,22 g,,single,1,,,,open food facts
+8906002484003,Snickers,Snickers,,12 g,,single,1,,,,open food facts
+8901764032271,Sprite,Sprite,,750 ml,,single,1,,,,open food facts
+8901764032707,Sprite,Sprite,,600 ml,,single,1,,,,open food facts
+8901764032905,Sprite,Sprite,,2.25 L,,single,1,,,,open food facts
+8901764032912,Sprite,Sprite,,250 ml,,single,1,,,,open food facts
+8901725016562,Sunfeast,5-grain Digestive,,800 g,,single,1,,,,open food facts
+8909081000249,Sunfeast,Dark Fantasy,,79 g,,single,1,,,,open food facts
+8901725016265,Sunfeast,Dark Fantasy Bourbon,,65 g,,single,1,,,,open food facts
+8901725016296,Sunfeast,Dark Fantasy Bourbon,,108 g,,single,1,,,,open food facts
+8901725015275,Sunfeast,Dark Fantasy Choco Fills,,69 g,,single,1,,,,open food facts
+8909081011962,Sunfeast,Marie Light,,71.7 g,,single,1,,,,open food facts
+8909081011979,Sunfeast,Marie Light,,37 g,,single,1,,,,open food facts
+8901725017545,Sunfeast,Nice,,64 g,,single,1,,,,open food facts
+8901725005887,Sunfeast,Yippee Noodles,,70 g,,single,1,,,,open food facts
+7622202820946,Tang,Instant Drink Mix,,17.2 g,,single,1,,,,open food facts
+8904043926308,Tata,Kala Chana,,500 g,,single,1,,,,open food facts
+8906113490795,Tata,Millet Muesli,,500 g,,single,1,,,,open food facts
+8904043901015,Tata,Salt,,1 kg,,single,1,,,,open food facts
+8906113490887,Tata,Soulfull Millet Muesli,,1 kg,,single,1,,,,open food facts
+8906113490719,Tata,Soulfull Ragi Bites Choco,,24 g,,single,1,,,,open food facts
+8901764048319,Thums Up,Charged Berry Bolt,,250 ml,,single,1,,,,open food facts
+8901764042706,Thums Up,Thums Up,,740 ml,,single,1,,,,open food facts
+8901764042911,Thums Up,Thums Up,,250 ml,,single,1,,,,open food facts
+8901764972041,Thums Up,XForce,,400 ml,,single,1,,,,open food facts
+8906090572118,Too Yumm,Karare,,70 g,,single,1,,,,open food facts
+8906090574556,Too Yumm,Namkeen - All In One,,400 g,,single,1,,,,open food facts
+8906090572842,Too Yumm,Potato Stix,,70 g,,single,1,,,,open food facts
+8902080002771,Tropicana,Fruitz,,500 ml,,single,1,,,,open food facts
+8902080001439,Tropicana,Guava Delight,,200 ml,,single,1,,,,open food facts
+8902080002023,Tropicana,Mixed Fruit Delight,,180 ml,,single,1,,,,open food facts
+8906009079165,Unibic,Choco Chip Cookies,,100 g,,single,1,,,,open food facts
+8906009079813,Unibic,Choco Chip Cookies,,600 g,,single,1,,,,open food facts
+8906009070636,Unibic,Fruit & Nut Cookies,,500 g,,single,1,,,,open food facts
+8901030997266,Vaseline,Daily Brightening,,45 ml,,single,1,,,,open food facts
+8901030890772,Vaseline,Daily Brightening Triple Sunscreens,,400 ml,,single,1,,,,open food facts
+8901030912344,Vaseline,Intensive Care Cocoa Glow,,100 ml,,single,1,,,,open food facts
+8901030971839,Vaseline,Intensive Care Deep Moisture,,400 ml,,single,1,,,,open food facts
+8901030971846,Vaseline,Intensive Care Deep Moisture,,20 ml,,single,1,,,,open food facts
+8901030971877,Vaseline,Intensive Care Deep Moisture,,600 ml,,single,1,,,,open food facts
+8901030978449,Vaseline,Intensive Care Deep Moisture,,90 ml,,single,1,,,,open food facts
+8903105020473,Yardley,English Lavender Moisturizing Body Lotion,,50 ml,,single,1,,,,open food facts
+8903105010269,Yardley,London English Lavender,,100 g,,single,1,,,,open food facts
