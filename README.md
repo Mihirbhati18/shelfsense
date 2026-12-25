@@ -5,6 +5,12 @@
 [![CI](https://github.com/Mihirbhati18/shelfsense/actions/workflows/ci.yml/badge.svg)](https://github.com/Mihirbhati18/shelfsense/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+| What to order today | Stock, as a number and a range | What a customer sees |
+| --- | --- | --- |
+| <img src="docs/images/orders-today.png" width="250" alt="Order list grouped by distributor, with a button to send each order on WhatsApp"> | <img src="docs/images/stock-list.png" width="250" alt="Stock list with an estimated number, a range and days left for each product"> | <img src="docs/images/customer-page.png" width="250" alt="Customer page that shows products as Available or Few left, without numbers"> |
+
+<sub>Screens from the working app, with sample data.</sub>
+
 > Status: shelf recognition, label reading, REST API, stock estimation with a daily reorder list, and the phone web app are built. It has not been tested in a real shop yet. Everything under "Built" works today; everything under "Planned" does not exist yet.
 
 ## Who it is for
@@ -63,42 +69,63 @@ Python 3.10 · FastAPI · SQLAlchemy · Alembic · PostgreSQL · SQLite · Docke
 
 ## Quick start
 
+You need Python 3.10 or newer and Node.js 22.12 or newer. A graphics card makes scans faster but is not required.
+
+**1. Start the server**
+
 ```bash
 cd backend
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
-pip install -e ".[dev]"
-
-shelfsense validate ../data/sample_catalogue.csv
-shelfsense search ../data/sample_catalogue.csv "MAGG1 ATTA 80g"
-
-# Vision models (PyTorch, CLIP, OWLv2; GPU recommended, weights download on first use)
-pip install -e ".[vision]"
-shelfsense evaluate PATH/TO/IMAGES --embedder baseline clip fusion --keypoints sift
-python scripts/evaluate_shelf.py PATH/TO/IMAGES --shelves 6 --per-shelf 10
-
-# Label reading (optional; set SHELFSENSE_OCR=rapid to use it in the API)
-pip install -e ".[ocr]"
+pip install -e ".[api,vision,ocr]"
 pip install --no-deps rapidocr-onnxruntime==1.4.4
-python scripts/evaluate_shelf.py PATH/TO/IMAGES --catalogue ../data/eval_catalogue.csv
+alembic upgrade head
+
+# Turn on label reading, so packets get name suggestions from the first photo
+# Windows PowerShell: $env:SHELFSENSE_OCR="rapid"    macOS/Linux: export SHELFSENSE_OCR=rapid
+uvicorn shelfsense.api.main:app       # API docs at http://localhost:8000/docs
 ```
 
-`PATH/TO/IMAGES` holds one folder per product with two or more photos; see [data/README.md](data/README.md).
+The first scan is slow, because it downloads the vision models (CLIP and OWLv2, about 1.2 GB). If port 8000 is taken, add `--port 8001` and start the app below with `VITE_API_URL=http://localhost:8001`.
 
-### Run the API
+**2. Start the app**, in a second terminal
 
 ```bash
-pip install -e ".[api,vision]"
-alembic upgrade head
-uvicorn shelfsense.api.main:app --reload      # docs at http://localhost:8000/docs
+cd frontend
+npm install
+npm run dev                           # open http://localhost:5173
 ```
 
-Or with Docker (PostgreSQL + API; light models by default):
+**3. Try it**
+
+1. Type a shop name, then tap **Load products** to add the 519 common products.
+2. Tap the camera button and photograph a shelf, or choose a photo.
+3. Say what each packet is. The first photo of a new shop is mostly questions; every answer teaches the app, so later photos need fewer taps.
+4. Save the count. The order list appears after a second count on a later day, once the app knows how fast things sell.
+
+All settings are listed in [.env.example](.env.example).
+
+### With Docker
+
+PostgreSQL and the API, with light stand-ins for the vision models by default:
 
 ```bash
 cp .env.example .env    # set POSTGRES_PASSWORD
 docker compose up --build
 ```
+
+### Command-line tools and benchmarks
+
+```bash
+shelfsense search ../data/sample_catalogue.csv "MAGG1 ATTA 80g"
+shelfsense evaluate PATH/TO/IMAGES --embedder baseline clip fusion --keypoints sift
+python scripts/evaluate_shelf.py PATH/TO/IMAGES --shelves 6 --per-shelf 10
+python scripts/evaluate_shelf.py PATH/TO/IMAGES --catalogue ../data/eval_catalogue.csv
+```
+
+`PATH/TO/IMAGES` holds one folder per product with two or more photos; see [data/README.md](data/README.md).
+
+### API
 
 | Method | Path | Purpose |
 | --- | --- | --- |
